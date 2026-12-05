@@ -21,6 +21,5 @@ module.exports = {
   ktSquash: bolt.ktSquash,
   trimKtSlashes: bolt.trimKtSlashes,
   getKtUniqueName: bolt.getKtUniqueName,
-  getKtWhen: bolt.getKtWhen,
-  optional: bolt.optional
+  getKtWhen: bolt.getKtWhen
 };

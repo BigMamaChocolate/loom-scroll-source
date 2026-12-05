@@ -4,7 +4,7 @@
 // `engine` door, which answers from the in-plugin filing (atomic-wiring.js). The board itself is drawn by
 // engine-happening-page.ts.
 // Tested in Node: tapestry/test/settings/engine-board.test.js.
-const { createEngineDialogs } = require('../engine-panel/engine-ui.ts');
+const { createEngineDialogs } = require('../engine-panel/engine-dialogs.ts');
 const { getWhNotify } = require('./notices.ts');
 
 // Behind the scenes (search and filing): classes are wh-en-* (css: tp-en-*), so nothing collides with Home's own

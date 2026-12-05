@@ -57,8 +57,6 @@ const CLAUDE_MIN_TOKENS = 4000;
 const CLAUDE_TIMEOUT_MS = 180000;
 const CLAUDE_TRIES = 2;
 const BASE64_HEAD_LENGTH = 16; // 16 characters = the first 12 bytes, enough to tell the four picture kinds
-const WEBP_TAG_FROM = 8;
-const WEBP_TAG_TO = 12;
 const DETAIL_LENGTH = 300;
 const HTTP = { badRequest: 400, unauthorized: 401, payment: 402, forbidden: 403, limited: 429, overloaded: 529 };
 const CLAUDE_WORDS = {
@@ -107,17 +105,33 @@ function getClaudeBadResponse(response: ClaudeResponse): ModelErrorOf {
   );
 }
 
-// First bytes of the raw base64 -> the media type Anthropic wants (PNG, JPEG, GIF, WebP; PNG when unsure).
-function getClaudeImageType(base64: string): string {
-  let bytes = '';
-  try {
-    bytes = atob(base64.slice(0, BASE64_HEAD_LENGTH));
-  } catch (error) {
-    return 'image/png';
-  }
-  if (bytes.startsWith('\xFF\xD8\xFF')) return 'image/jpeg';
-  if (bytes.startsWith('GIF8')) return 'image/gif';
-  if (bytes.startsWith('RIFF') && bytes.slice(WEBP_TAG_FROM, WEBP_TAG_TO) === 'WEBP') return 'image/webp';
+// The letters the first bytes of each picture kind turn into in base64 (no decoding call needed).
+// JPEG FF D8 FF = "/9j/". GIF "GIF8" = "R0lGO" then A-P. WebP "RIFF" + 4 any bytes + "WEBP" = "UklGR", g-v, 4 any,
+// one of BFJNRVZdhlptx159, then "XRUJQ"; it needs all 12 bytes, so exactly 16 clean letters.
+const JPEG_HEAD = /^\/9j\//;
+const GIF_HEAD = /^R0lGO[A-P]/;
+const WEBP_HEAD = /^UklGR[g-v][A-Za-z0-9+/]{4}[BFJNRVZdhlptx159]XRUJQ$/;
+const BASE64_BLANKS = /[\t\n\f\r ]/g;
+const BASE64_LETTERS = /^[A-Za-z0-9+/]*$/;
+const BASE64_PADDING = /={1,2}$/;
+const BASE64_QUARTER = 4;
+
+// The head the way a base64 reader sees it: blanks dropped, up to two "=" ends dropped, or null when it is not base64.
+function getClaudeHeadLetters(base64: unknown): string | null {
+  if (typeof base64 !== 'string') return null;
+  let letters = base64.slice(0, BASE64_HEAD_LENGTH).replace(BASE64_BLANKS, '');
+  if (letters.length % BASE64_QUARTER === 0) letters = letters.replace(BASE64_PADDING, '');
+  if (letters.length % BASE64_QUARTER === 1 || !BASE64_LETTERS.test(letters)) return null;
+  return letters;
+}
+
+// First letters of the raw base64 -> the media type Anthropic wants (PNG, JPEG, GIF, WebP; PNG when unsure).
+function getClaudeImageType(base64: unknown): string {
+  const letters = getClaudeHeadLetters(base64);
+  if (letters === null) return 'image/png';
+  if (JPEG_HEAD.test(letters)) return 'image/jpeg';
+  if (GIF_HEAD.test(letters)) return 'image/gif';
+  if (WEBP_HEAD.test(letters)) return 'image/webp';
   return 'image/png';
 }
 
@@ -258,4 +272,4 @@ function createClaude(request: ClaudeRequest, settings?: () => Partial<ClaudeSet
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { createClaude, ModelError, CLAUDE_WORDS };
+if (typeof module !== 'undefined') module.exports = { createClaude, ModelError, CLAUDE_WORDS, getClaudeImageType };
