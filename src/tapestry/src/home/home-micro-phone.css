@@ -122,7 +122,7 @@ body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box::before {
   transition: transform 0.35s var(--tp-ph-spring);
 }
 body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box:focus-within::before,
-body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box:has(.tp-input:not(:placeholder-shown))::before {
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box.has-text::before {
   transform: scaleX(1.07);
 }
 body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop:not(.is-empty) .tp-drop-in {

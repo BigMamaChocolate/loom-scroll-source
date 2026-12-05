@@ -101,8 +101,19 @@
    Today's rows start near, so the first paint moves as ever (owner's row 42). */
 .tp-home.tp-look .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near),
 .tp-home.tp-look .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near) * {
-  animation: none !important;
   will-change: auto;
+}
+/* (The animation stops and the opacity holds in this file are not !important: they win by specificity. .tp-look written
+   nine times on the root puts each of them above every animation and opacity rule of the page, the opening cascade's
+   included. Three stay !important: every transition stop, because the card flip sets a transition inline
+   (home-card-flip.ts); the glyph transform hold below, which must beat a running animation; and the fade kept through
+   a measure, which must beat the other !important stops, home-hero.css's and less-motion-stops-all-animation.css's.) */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near),
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near)
+  * {
+  animation: none;
 }
 
 /* Phone card motion (the phone layout only, .tp-ph-on; the desktop numbers above are untouched). Round 7 mock, changed 2026-11-09
@@ -248,31 +259,47 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media
 /* Reduced motion (the system setting, or Obsidian's own: home-look-rows.ts marks the root .tp-l2-still): no animation and no
    transition anywhere in the feed, every part and line where it ends. */
 @media (prefers-reduced-motion: reduce) {
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed *,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed *::before,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed *::after {
+    animation: none;
+  }
   .tp-home.tp-look .tp-l2-feed,
   .tp-home.tp-look .tp-l2-feed *,
   .tp-home.tp-look .tp-l2-feed *::before,
   .tp-home.tp-look .tp-l2-feed *::after {
-    animation: none !important;
     transition: none !important;
   }
   /* (a picture waiting to fade in is simply there) */
-  .tp-home.tp-look .tp-l2-feed img[data-pic-fade] {
-    opacity: 1 !important;
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed img[data-pic-fade] {
+    opacity: 1;
   }
 }
 /* while the curve clearance measures (home-look-clear.ts): every box where it rests */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-measuring .tp-l2-feed,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-measuring
+  .tp-l2-feed
+  *:not(.tp-l2-sym.tp-gm g > *) {
+  animation: none;
+}
 .tp-home.tp-look.tp-l2-measuring .tp-l2-feed,
 .tp-home.tp-look.tp-l2-measuring .tp-l2-feed *:not(.tp-l2-sym.tp-gm g > *) {
-  animation: none !important;
   transition: none !important;
 }
 /* (the glyph clearance holds only the cards it measures: home-look-clear.ts keepGlyphsClear) */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-part.tp-l2-measuring {
+  animation: none;
+}
 .tp-home.tp-look .tp-l2-part.tp-l2-measuring {
-  animation: none !important;
   transition: none !important;
 }
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-part.tp-l2-measuring
+  *:not(.tp-l2-sym.tp-gm g > *) {
+  animation: none;
+}
 .tp-home.tp-look .tp-l2-part.tp-l2-measuring *:not(.tp-l2-sym.tp-gm g > *) {
-  animation: none !important;
   transition: none !important;
 }
 /* (the slow glyph motion is not stopped by the measure: a stopped css animation starts over at 0, so every glyph on
@@ -292,13 +319,20 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media
     animation: tp-ph-pic-in 300ms ease-out !important;
   }
 }
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *::before,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *::after {
+  animation: none;
+}
 .tp-home.tp-look.tp-l2-still .tp-l2-feed,
 .tp-home.tp-look.tp-l2-still .tp-l2-feed *,
 .tp-home.tp-look.tp-l2-still .tp-l2-feed *::before,
 .tp-home.tp-look.tp-l2-still .tp-l2-feed *::after {
-  animation: none !important;
   transition: none !important;
 }
-.tp-home.tp-look.tp-l2-still .tp-l2-feed img[data-pic-fade] {
-  opacity: 1 !important;
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
+  .tp-l2-feed
+  img[data-pic-fade] {
+  opacity: 1;
 }

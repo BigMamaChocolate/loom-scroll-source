@@ -2,13 +2,13 @@
 
 /* the sign-of-life line (no review card waiting): in the card's seat, no background; a dot (never a number) and one quiet
    line, one more line for each reason something is stuck (approved mock, .life in intake-review.css) */
-.tp-home.tp-look .tp-l2-part:has(> .tp-life-line),
-.tp-home .tp-ph-feed .tp-l2-part:has(> .tp-life-line) {
-  background: none !important;
-  border: 0 !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  overflow: visible !important;
+.tp-home.tp-look .tp-l2-part.tp-l2-life,
+.tp-home .tp-ph-feed .tp-l2-part.tp-l2-life {
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0 !important; /* (the seat's corners are an inline style from home-look-rows.ts) */
+  overflow: visible;
   justify-content: flex-start;
 }
 .tp-home .tp-life-line {
@@ -18,16 +18,16 @@
   background: none;
 }
 /* (the Look layer lays a card's inline padding on whatever fills a seat; the line has none, as the mock draws it) */
-.tp-home .tp-life-line.tp-l2-card {
-  padding: 0 !important;
+body .tp-home.tp-look .tp-l2-part.tp-l2-life > .tp-life-line.tp-l2-card {
+  padding: 0 !important; /* (the padding is an inline style from home-look-rows.ts) */
   /* (a card's rounded corners would clip the dot at the left edge) */
-  border-radius: 0 !important;
-  overflow: visible !important;
+  border-radius: 0;
+  overflow: visible;
 }
 /* (the phone's post heading and the seat's art button are for cards; the line is only the line) */
-body .tp-home .tp-life-line > .tp-ph-post-head,
-.tp-home .tp-l2-part:has(> .tp-life-line) > .tp-l2-artbtn {
-  display: none !important;
+body .tp-home.tp-look .tp-l2-part.tp-l2-life.tp-l2-life .tp-life-line > .tp-ph-post-head,
+.tp-home .tp-l2-part.tp-l2-life > .tp-l2-artbtn {
+  display: none;
 }
 .tp-home .tp-life-line .tp-life {
   display: flex;
@@ -167,11 +167,7 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part:not(.tp-l2-arted) > .tp-l
   color: inherit;
 }
 /* a media card whose picture or player shows has no glyph (a pictureless one keeps its glyph) */
-body
-  .tp-home.tp-look.tp-ph-on
-  .tp-ph-feed
-  .tp-ph-part:has(.tp-ph-media-tap, .tp-ph-media-hold, .tp-ph-inset)
-  > .tp-l2-sym {
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-shows-pic > .tp-l2-sym {
   display: none;
 }
 /* a phone card whose picture shows has no line art over it (a card without a picture shows its glyph, centred above its
@@ -222,7 +218,7 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card[data-l2='panel'] .tp-word
   cursor: pointer;
 }
 /* (on a picture the ⋯ is cream, as the words on it are, with the same slight cream glow as the line art there) */
-.tp-home.tp-look .tp-l2-part:has(.tp-pic-img) > .tp-l2-artbtn {
+.tp-home.tp-look .tp-l2-part.tp-l2-has-pic > .tp-l2-artbtn {
   color: var(--tp-l2-cream);
   filter: var(--tp-l2-line-glow);
 }
@@ -249,7 +245,7 @@ body .tp-home.tp-look.tp-ph-on .tp-l2-artbtn {
 /* (the hero's ⚙ only while the pointer is on its picture: the clock disc on the landing, the picture window once
    folded; anywhere else on the hero it stays hidden. It stays 0.8 s after the pointer leaves, so it can be reached;
    no fade; the delay is set in its place rule below) */
-.tp-home.tp-look:not(.is-first) .tp-hero-pin:has(> .tp-hero-win:hover) > .tp-hero-artbtn {
+.tp-home.tp-look:not(.is-first) .tp-hero-pin > .tp-hero-win:hover ~ .tp-hero-artbtn {
   opacity: 1;
   transition: none;
 }
@@ -373,8 +369,8 @@ body .tp-home.tp-look.tp-ph-on .tp-l2-artbtn {
 }
 
 /* a row button that cannot keep its clearances waits in the "..." list (home-look-clear.ts hideLookButtons) */
-.tp-home.tp-look .tp-actions > button[data-wh-held] {
-  display: none !important;
+body .tp-home.tp-look .tp-actions > button[data-wh-held] {
+  display: none;
 }
 
 /* a picture still loading (from the internet, or its small copy being made) holds its space as a flat block of the

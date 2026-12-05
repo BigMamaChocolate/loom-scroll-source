@@ -14,6 +14,7 @@ import type { HomePhonePartState } from './home-view-state';
 const { getAct } = require('./home-acts.ts');
 const { hideNextEventRows } = require('./home-next-event-rows.ts');
 const { PHONE_PIN } = require('./home-hero-state.ts');
+const { markPhonePicture, markSlotPicture } = require('./home-seat-marks.ts');
 const {
   getIsMainCard,
   getIsPictureDrawn,
@@ -96,10 +97,13 @@ function getRowButtons(article: any): any[] {
 }
 
 /** What the slot and the card hold, once the card is built: css reads these marks in place of :has. The slot holds a
- *  post and an inset picture; the card holds a title (or a word row) and words (a body counts too); a row no kind. */
+ *  post, an inset picture and the text box card; the card holds a title (or a word row) and words (a body counts too);
+ *  a row no kind. */
 function markPhoneCardHolds(part: any, article: any) {
   part.classList.toggle('wh-ph-posted', !!part.querySelector('.wh-ph-post'));
   part.classList.toggle('wh-ph-has-inset', !!part.querySelector('.wh-ph-inset'));
+  part.classList.toggle('wh-ph-has-textbox', !!getOwn(part, '.wh-ph-textbox'));
+  markPhonePicture(part);
   const hasTitle = !!article.querySelector(':scope > .wh-ph-title, :scope > .wh-word-row');
   article.classList.toggle('wh-ph-has-title', hasTitle);
   article.classList.toggle('wh-ph-has-words', hasTitle || !!getOwn(article, '.wh-ph-body'));
@@ -169,6 +173,7 @@ class HomePhoneCard {
   shapePhoneCard(item: any) {
     const part = item.el,
       article = part.querySelector(CARD);
+    markSlotPicture(part); // (a tile's picture is drawn just before: css reads the mark, not :has)
     if (!article) return;
     const isMedia = article.classList.contains('wh-ph-media'),
       isShot = article.classList.contains('wh-ph-shot'),

@@ -52,7 +52,8 @@
 }
 /* The board's Capture slot is 220 high (the porthole) and keeps 30 px under its button: label, three lines and the button
    fit only with 36 px lines and a tight top, so there the lines are 36 px (their rings still hit 44 px: the buttons
-   overlap their neighbours by 4 px each way). Narrow panes and the phone grow the card to its words at the mock's sizes. */
+   overlap their neighbours by 4 px each way). Narrow panes and the phone grow the card to its words at the mock's sizes.
+   (padding-top stays !important: home-look-rows.ts sets the card's padding inline) */
 .tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card {
   padding-top: 22px !important; /* (the label box starts 1.2 px above the padding edge: 22 keeps the words 20 px from the top; the list is 2 px tighter to pay for it) */
 }

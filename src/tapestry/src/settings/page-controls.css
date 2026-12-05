@@ -105,7 +105,7 @@
 }
 
 /* a row with a switch: the name may wrap, the switch keeps its size (a long name once pushed it off a phone) */
-.tp-pg-line:has(> .tp-set-switch) > .tp-pg-name {
+.tp-pg-line.tp-pg-has-switch > .tp-pg-name {
   flex: 1 1 0;
 }
 .tp-pg-line > .tp-set-switch {
@@ -115,12 +115,12 @@
 /* a narrow pane (a phone): a row with a field puts its label above the field and the field takes the full width;
    a row with a switch keeps its name and switch side by side */
 @container tpset (max-width: 620px) {
-  .tp-pg-line:has(> .tp-pg-field) {
+  .tp-pg-line.tp-pg-has-field {
     flex-wrap: wrap;
     align-items: stretch;
     row-gap: 6px;
   }
-  .tp-pg-line:has(> .tp-pg-field) > .tp-pg-name {
+  .tp-pg-line.tp-pg-has-field > .tp-pg-name {
     flex: 0 0 100%;
     min-width: 0;
   }
@@ -128,7 +128,7 @@
   .tp-set .tp-pg-line select.tp-pg-field {
     flex: 1 1 0;
   }
-  .tp-pg-line:not(:has(> .tp-pg-field)) > .tp-pg-name {
+  .tp-pg-line:not(.tp-pg-has-field) > .tp-pg-name {
     flex: 1 1 55%;
     min-width: 0;
   }

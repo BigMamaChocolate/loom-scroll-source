@@ -8,7 +8,16 @@
 import type { HomeCardPartState } from './home-view-state';
 interface HomeCardRedraw extends HomeCardPartState {}
 /** The marks the drawers put on a slot (css reads them in place of :has): a slot drawn again starts without them. */
-const SLOT_MARKS = ['wh-ph-has-media', 'wh-ph-has-inset', 'wh-ph-posted', 'wh-has-todos'];
+const SLOT_MARKS = [
+  'wh-ph-has-media',
+  'wh-ph-has-inset',
+  'wh-ph-posted',
+  'wh-has-todos',
+  'wh-l2-life',
+  'wh-l2-has-pic',
+  'wh-ph-shows-pic',
+  'wh-ph-has-textbox'
+];
 
 class HomeCardRedraw {
   // The card's slot emptied and drawn again with the card as it is now; its fit is forgotten so the next placing

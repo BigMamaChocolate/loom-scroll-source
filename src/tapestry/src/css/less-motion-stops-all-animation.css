@@ -10,7 +10,12 @@
   :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window) *::after {
     animation: none !important;
     transition: none !important;
-    scroll-behavior: auto !important;
+  }
+  /* (smooth scrolling is not !important: nothing of Loom's, and nothing of Obsidian's, sets it, so the body in front is
+     enough) */
+  body :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet, .tp-en-dot-rec),
+  body :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet) * {
+    scroll-behavior: auto;
   }
 }
 body.is-reduced-motion :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet),
@@ -22,5 +27,11 @@ body.is-reduced-motion :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window) *::befor
 body.is-reduced-motion :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window) *::after {
   animation: none !important;
   transition: none !important;
-  scroll-behavior: auto !important;
+}
+body.is-reduced-motion :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet),
+body.is-reduced-motion .tp-en-dot-rec,
+body.is-reduced-motion
+  :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet)
+  * {
+  scroll-behavior: auto;
 }

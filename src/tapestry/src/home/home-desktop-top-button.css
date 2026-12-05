@@ -47,10 +47,10 @@ body .tp-home .tp-dk-topdock.is-pinned button.tp-dk-up {
 
 /* reduced motion: no pop (it is shown and hidden at once) */
 body .tp-home.tp-l2-still .tp-dk-topdock.is-pinned button.tp-dk-up {
-  transition: none !important;
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   body .tp-home .tp-dk-topdock.is-pinned button.tp-dk-up {
-    transition: none !important;
+    transition: none;
   }
 }

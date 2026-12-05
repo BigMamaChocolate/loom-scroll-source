@@ -42,6 +42,7 @@ const { getFeedLayout, NARROW_AT } = require('./home-layout.ts');
 const { getPartsOf } = require('./card-type-looks.ts');
 const { drawParts, TEXT_PARTS } = require('./card-parts.ts');
 const { getHeadWords } = require('./home-label-words.ts');
+const { markLifeSeat } = require('./home-seat-marks.ts');
 const { getWhObsidianDark } = require('../settings/settings-helpers.ts');
 import type { LoomEl } from '../types/dom';
 import type { PlacedPart, PlacedRect as Rect, PlacedRow } from '../types/look-pack';
@@ -211,7 +212,7 @@ class WorkHomeLook {
     const picture = frame.createEl('img', { cls: 'wh-pic-img', attr: { alt: '' } });
     this.setPictureSource(picture, path, url);
     setPicturePosition(picture, path, this.plugin.settings);
-    setAct(picture, 'error', { do: 'actRemove' });
+    setAct(picture, 'error', { do: 'actRemovePicture' });
   }
 
   // A feed card: the classic card (chip, title, text, every button) drawn inside the slot; Look 2 css restyles it.
@@ -220,6 +221,7 @@ class WorkHomeLook {
     for (const name of Array.from<string>(article.classList))
       if (/^wh-(shape|size|tint)-|^wh-tinted$/.test(name)) article.classList.remove(name);
     article.addClass('wh-l2-card');
+    markLifeSeat(slotElement, article); // (the sign-of-life line: css reads the seat's mark, not :has)
     article.dataset.l2 = part.id;
     this.cardEls.set(card.id, article);
     if (getPartsOf(card.type).includes('word')) this.paintWord(article);
@@ -292,7 +294,7 @@ class WorkHomeLook {
       const frame = slotElement.createDiv({ cls: 'wh-pic-frame' });
       const cover = frame.createEl('img', { cls: 'wh-pic-img', attr: { alt: '' } });
       this.setPictureSource(cover, spare.path, url);
-      setAct(cover, 'error', { do: 'actRemove' });
+      setAct(cover, 'error', { do: 'actRemovePicture' });
     } else slotElement.addClass('wh-l2-t-tonal');
     const name = slotElement.createEl('button', { cls: 'wh-l2-cover-name', attr: { type: 'button' } });
     name.createDiv({ cls: 'wh-card-title', text: project.name });

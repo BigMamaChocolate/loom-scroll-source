@@ -221,46 +221,55 @@ body .tp-home.is-opening.tp-ph-on .tp-ph-pillwrap {
 }
 
 /* reduced motion (the system setting, or Obsidian's own tp-l2-still): the opening never starts, and if a class is left
-   over nothing moves and the letters are the final ones */
-.tp-home.tp-l2-still .tp-wm-word,
-.tp-home.tp-l2-still .tp-wm-word2,
-body .tp-home.tp-l2-still.tp-ph-on .tp-ph-d,
-body .tp-home.tp-l2-still.tp-ph-on .tp-ph-clockrow,
-body .tp-home.tp-l2-still.tp-ph-on .tp-ph-pillwrap,
-body .tp-home.tp-l2-still.tp-ph-on .tp-wm-cascade {
-  animation: none !important;
+   over nothing moves and the letters are the final ones.
+   None of these is !important: each wins by specificity. The root class is written ten times (.tp-l2-still) or eleven
+   times (.tp-home), which puts every stop above every animation rule of the page (the highest is nine classes, the phone
+   cards' opening cascade) and above the visibility and content rules of the opening above. No inline style and no other
+   !important rule of a different value reaches these elements. */
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
+  .tp-wm-word,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
+  .tp-wm-word2,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-ph-d,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-ph-clockrow,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-ph-pillwrap,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-wm-cascade {
+  animation: none;
 }
-.tp-home.tp-l2-still .tp-wm-slot {
-  visibility: visible !important;
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
+  .tp-wm-slot {
+  visibility: visible;
 }
-.tp-home.tp-l2-still .tp-wm-word {
-  clip-path: none !important;
-}
-.tp-home.tp-l2-still .tp-wm-word::before,
-.tp-home.tp-l2-still .tp-wm-word::after,
-.tp-home.tp-l2-still .tp-wm-slot::before,
-.tp-home.tp-l2-still .tp-wm-slot::after {
-  content: none !important;
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
+  .tp-wm-word::before,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
+  .tp-wm-word::after,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
+  .tp-wm-slot::before,
+.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
+  .tp-wm-slot::after {
+  content: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tp-home .tp-wm-word,
-  .tp-home .tp-wm-word2,
-  body .tp-home.tp-ph-on .tp-ph-d,
-  body .tp-home.tp-ph-on .tp-ph-clockrow,
-  body .tp-home.tp-ph-on .tp-ph-pillwrap,
-  body .tp-home.tp-ph-on .tp-wm-cascade {
-    animation: none !important;
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word2,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-ph-on .tp-ph-d,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-ph-on .tp-ph-clockrow,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-ph-on .tp-ph-pillwrap,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-ph-on .tp-wm-cascade {
+    animation: none;
   }
-  .tp-home .tp-wm-slot {
-    visibility: visible !important;
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-slot {
+    visibility: visible;
   }
-  .tp-home .tp-wm-word {
-    clip-path: none !important;
-  }
-  .tp-home .tp-wm-word::before,
-  .tp-home .tp-wm-word::after,
-  .tp-home .tp-wm-slot::before,
-  .tp-home .tp-wm-slot::after {
-    content: none !important;
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word::before,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word::after,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-slot::before,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-slot::after {
+    content: none;
   }
 }

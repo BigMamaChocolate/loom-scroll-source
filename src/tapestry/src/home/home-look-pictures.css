@@ -537,8 +537,10 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-t-outline[data-add-
   filter: none;
 }
 /* the Recent card shows only the links that fit at 44 px (home-look-recent-fit.ts): a cut link and its dot are gone */
-.tp-home.tp-look .tp-l2-feed .tp-l2-cut {
-  display: none !important;
+/* (not !important: .tp-look written nine times on the root puts it above every display rule of a link, a dot or the phone's
+   flex lines; no rule of the page is !important on display for them and no code sets a display inline on them) */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed .tp-l2-cut {
+  display: none;
 }
 /* the phone: each Recent link is on its own line and the dots go, so no line ends in a dot */
 .tp-home.tp-look.tp-ph-on .tp-l2-feed .tp-l2-dot {

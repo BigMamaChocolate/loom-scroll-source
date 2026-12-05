@@ -125,7 +125,7 @@ class WorkHomeCards {
       const img = frame.createEl('img', { cls: 'wh-pic-img', attr: { alt: getPictureAlt(card) } });
       this.setPictureSource(img, card.pic.path, url);
       setPicturePosition(img, card.pic.path, this.plugin.settings);
-      setAct(img, 'error', { do: 'actRemove' });
+      setAct(img, 'error', { do: 'actRemovePicture' });
     }
     this.drawPicQuote(frame, card);
     // (a picture card takes its text card's word)

@@ -20,6 +20,8 @@ const {
 const { setGlyphPlace } = require('./home-look-glyph.ts');
 const { drawOverflowDots } = require('./home-overflow-dots-icon.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
+const { markSlotPicture } = require('./home-seat-marks.ts');
+const { markHeroPicture } = require('./home-hero-marks.ts');
 const { LOOK_SYMBOL_NAMES } = require('../art/look-symbols.ts');
 const { getPlacementsWith } = require('../../../shuttle/src/look/picture-placement.ts');
 const { getArtButtonSpot, hasCardArt } = require('./home-card-art-spot.ts');
@@ -52,6 +54,7 @@ class WorkHomeCardArt {
     slot.toggleClass('wh-l2-own-art', !!entry.path);
     const img = slot.querySelector('.wh-pic-img');
     if (img && entry.x !== undefined) this.setCardPoint(img, entry);
+    markSlotPicture(slot); // (the slot's picture, drawn or not: css reads the mark, not :has)
   }
 
   /** @returns the key this slot's choice is saved under: the note its card holds (so the choice follows the card), else
@@ -91,6 +94,7 @@ class WorkHomeCardArt {
       this.setPictureSource(img, path, url);
     }
     slot.removeClass('wh-l2-noart');
+    markSlotPicture(slot);
   }
 
   /** @returns the slot's drawn glyph (not the lead picture's frame), or null */
@@ -373,6 +377,7 @@ class WorkHomeCardArt {
     if (!url || !this.artLayer) return;
     this.artLayer.empty();
     this.drawOwnImage(this.artLayer, url, path);
+    markHeroPicture(this.artLayer);
   }
 
   async saveHeroArt(entry: Record<string, any>) {

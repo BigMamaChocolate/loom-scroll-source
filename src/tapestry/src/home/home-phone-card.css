@@ -14,15 +14,16 @@
 body
   .tp-home.tp-look.tp-ph-on
   .tp-ph-feed
-  .tp-ph-part:where(:not(:is(.tp-ph-motif, .tp-ph-pair) > .tp-ph-part):not(:has(> .tp-ph-textbox))) {
+  .tp-ph-part:where(:not(:is(.tp-ph-motif, .tp-ph-pair) > .tp-ph-part):not(.tp-ph-has-textbox)) {
   height: var(--tp-ph-main-h);
 }
 /* (the exclusions sit in :where so a more specific rule, the unfolded list's, still wins over this one; the card fills its
-   part, so the button row is pinned to the part's foot) */
+   part, so the button row is pinned to the part's foot; a slot holding the text box card carries tp-ph-has-textbox, written by
+   markPhoneCardHolds) */
 body
   .tp-home.tp-look.tp-ph-on
   .tp-ph-feed
-  .tp-ph-part:where(:not(:is(.tp-ph-motif, .tp-ph-pair) > .tp-ph-part):not(:has(> .tp-ph-textbox)))
+  .tp-ph-part:where(:not(:is(.tp-ph-motif, .tp-ph-pair) > .tp-ph-part):not(.tp-ph-has-textbox))
   > .tp-l2-card:not(.tp-pic) {
   height: 100%;
 }

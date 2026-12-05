@@ -117,10 +117,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tp-rest,
-  .tp-drop,
-  .tp-home .tp-page button {
-    transition: none !important;
+  /* (not !important: each class written nine times puts it above every transition rule of these elements, the phone's
+     deepest seven classes; every !important transition of the page is also none) */
+  .tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest,
+  .tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-page button {
+    transition: none;
   }
 
   .tp-home .tp-page .tp-card:hover,

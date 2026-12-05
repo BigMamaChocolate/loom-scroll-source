@@ -3,6 +3,7 @@
 import type { HomeFreedPartState } from './home-view-state';
 const { getWhPaletteVars, getWhPaletteFor, getWhLum } = require('../../../shuttle/src/look/look.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
+const { markHeroPicture } = require('./home-hero-marks.ts');
 const { getWhObsidianDark } = require('../settings/settings-helpers.ts');
 
 const DARK_GROUND_LUM = 0.3; // a palette ground under this luminance is a dark palette (look-colour.ts WH_DARK_LUM)
@@ -40,8 +41,8 @@ class WorkHomeReveal {
     if (settings.img === 'own') {
       const url = this.plugin.imageUrl(settings.ownImage);
       if (url) this.drawOwnImage(layer, url, settings.ownImage);
-      return;
     }
+    markHeroPicture(layer);
   }
 
   // The user's own hero picture: it always covers the banner edge to edge (cropped, centred), never letterboxed.

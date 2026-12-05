@@ -471,7 +471,8 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card[data-l2='person']::
   width: 44px;
   padding: 0;
 }
-/* the list under "...": inside the circle, centred, three 40 px rows */
+/* the list under "...": inside the circle, centred, three 40 px rows. (top, right, bottom and left stay !important: the list's
+   own place is set inline by home-phone-menu.ts; the transform stays !important: it must beat the list's opening animation) */
 .tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-ph-menu {
   position: absolute;
   top: 50% !important;
@@ -524,7 +525,8 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card button.tp-btn.tp-ro
   margin-left: 0;
   margin-right: auto;
 }
-/* (on the left it is clear of the curve, so the card's foot padding is the plain 33 px every neighbour has) */
+/* (on the left it is clear of the curve, so the card's foot padding is the plain 33 px every neighbour has; !important because
+   the clearance pass sets the card's own padding inline: home-look-rows.ts, home-look-clear.ts) */
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-more-left {
   padding-bottom: var(--tp-foot, 33px) !important;
 }

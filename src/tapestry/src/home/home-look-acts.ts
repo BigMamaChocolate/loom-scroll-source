@@ -5,6 +5,7 @@
 
 import type { HomeLookPartState } from './home-view-state';
 const { fitLookSlot } = require('./home-look-refit.ts');
+const { markSlotPicture } = require('./home-seat-marks.ts');
 
 /** A picture whose shorter side is under this is too small to fill a window (it would be a blur). */
 const MIN_ART_PX = 120;
@@ -35,8 +36,16 @@ class HomeLookActs {
   // slot is placed and fitted again (home-look-refit.ts fitLookSlot); a column and the phone place the page.
   dropOwnArt(slot: any, img: HTMLImageElement) {
     img.remove();
+    markSlotPicture(slot);
     slot.classList.add('wh-l2-noart');
     if (!fitLookSlot(this, slot)) this.placeLook();
+  }
+
+  // A picture that failed to load, drawn in a seat: it goes, and the seat's picture mark follows (css reads the mark).
+  actRemovePicture(_args: unknown, _event: unknown, img: HTMLImageElement) {
+    const seat = img.closest?.('.wh-l2-part');
+    img.remove();
+    markSlotPicture(seat);
   }
 
   // (a tiny picture the user chose is kept: they saw it and picked it)

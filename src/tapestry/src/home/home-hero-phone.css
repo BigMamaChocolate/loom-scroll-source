@@ -295,7 +295,7 @@ body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop:not(.is-empty) .tp-drop-in {
 }
 /* the Ask answer card: one card gap (28 px) under the pill, shown whole (no height cap, no clip), and every line wraps inside
    the card's padding (flex children may shrink; long words and dates break; the source chip ellipsises its text inside the pill) */
-body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop:not(.is-empty) .tp-drop-in:has(.tp-answer) {
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop:not(.is-empty) .tp-drop-in.tp-has-answer {
   max-height: none;
   overflow: visible;
 }
@@ -356,19 +356,39 @@ body .tp-home.tp-l2-still.tp-ph-on .tp-ph-pillwrap .tp-hero-box,
 body .tp-home.tp-l2-still.tp-ph-on .tp-ph-pillwrap.is-caught .tp-hero-box {
   animation: none;
 }
-body .tp-home.tp-l2-still.tp-ph-on .tp-ph-pillwrap *,
-body .tp-home.tp-l2-still.tp-ph-on .tp-ph-pillwrap .tp-drop,
-body .tp-home.tp-l2-still.tp-ph-on .tp-page .tp-ph-topdock.is-caught button.tp-ph-up {
-  transition: none !important;
+/* (the transition stops win by specificity, not !important: the class written nine times on the root puts them above every
+   transition rule of the pill and the top button; no transition is set inline on them, and less-motion-stops-all-animation.css
+   holds the !important stop for the whole of Home) */
+body
+  .tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-ph-pillwrap
+  *,
+body
+  .tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-ph-pillwrap
+  .tp-drop,
+body
+  .tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-page
+  .tp-ph-topdock.is-caught
+  button.tp-ph-up {
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box,
   body .tp-home.tp-ph-on .tp-ph-pillwrap.is-caught .tp-hero-box {
     animation: none;
   }
-  body .tp-home.tp-ph-on .tp-ph-pillwrap *,
-  body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop,
-  body .tp-home.tp-ph-on .tp-page .tp-ph-topdock.is-caught button.tp-ph-up {
-    transition: none !important;
+  body .tp-home.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on .tp-ph-pillwrap *,
+  body
+    .tp-home.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on
+    .tp-ph-pillwrap
+    .tp-drop,
+  body
+    .tp-home.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on
+    .tp-page
+    .tp-ph-topdock.is-caught
+    button.tp-ph-up {
+    transition: none;
   }
 }

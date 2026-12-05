@@ -14,6 +14,7 @@
 import type { HomeFreedPartState } from './home-view-state';
 const { getMediaHeldRatio, getMediaBoxRatio } = require('./home-media-size.ts');
 const { setAct } = require('./home-acts.ts');
+const { markPhonePicture } = require('./home-seat-marks.ts');
 const { getPlayerPlan, getEmbedUrl, makePlayerKeeper, watchOutOfView } = require('./home-youtube-player.ts');
 const { playWithObsidian } = require('./home-youtube-markdown.ts');
 const { startTimeout } = require('../pieces/owned-timers.ts');
@@ -254,7 +255,9 @@ class WorkHomeMediaCard {
       video.style.aspectRatio = img.style.aspectRatio || '';
       img.replaceWith(video);
       // (the tap target gives way to the player's own controls)
+      const part = holder.closest?.('.wh-l2-part');
       holder.replaceWith(...Array.from<any>(holder.childNodes));
+      markPhonePicture(part); // (no tap or inset is left in the card: css reads the mark, not :has)
       // (the tap is the user's go-ahead; a browser that still refuses leaves the controls to press)
       void video.play?.()?.catch?.((error) => console.debug('Home: the clip did not start by itself', error));
       this.plugin.tutorials?.didPlayVideo(); // (a tutorial's "Tap a video's picture to play it" ticks)

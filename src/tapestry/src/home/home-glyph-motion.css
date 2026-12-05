@@ -286,9 +286,13 @@
 }
 
 /* none under reduced motion: the system setting, or Obsidian's own (the root is marked tp-l2-still) */
+/* (the system setting's stop is not !important: .tp-gm written six times beats every animation rule of a glyph, the deepest of
+   them five classes. The pause above and the still stop below stay !important: the still stop must keep winning over the
+   pause by order, so a still glyph's play state stays running as it was, and the pause must keep beating the less-motion
+   stops' !important animation shorthand, which resets the play state to running) */
 @media (prefers-reduced-motion: reduce) {
-  .tp-l2-sym.tp-gm g > * {
-    animation: none !important;
+  .tp-l2-sym.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm g > * {
+    animation: none;
   }
 }
 .tp-l2-still .tp-l2-sym.tp-gm g > * {

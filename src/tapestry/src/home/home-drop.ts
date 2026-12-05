@@ -8,6 +8,7 @@ const { GUESS_ART } = require('../art/art-line.ts');
 const { getPhoneResultRows } = require('./home-hero-state.ts');
 const { getPhoneKeptRows } = require('./home-ask-off.ts');
 const { setAct } = require('./home-acts.ts');
+const { syncHeroDrop, markDropAnswer, clearDropIn } = require('./home-hero-marks.ts');
 const { drawOverflowDots, OVERFLOW_LABEL } = require('./home-overflow-dots-icon.ts');
 
 /** How long (ms) the drop keeps showing while the box folds away. */
@@ -22,6 +23,11 @@ interface WorkHomeDrop extends HomeDropState {}
 class WorkHomeDrop {
   // ---------- under the box: find results, an answer, or "Parked." ----------
   drawDrop() {
+    this.drawDropRows();
+    syncHeroDrop(this.root); // (the css reads the drop's open state and row counts off the root, not off the tree)
+  }
+
+  drawDropRows() {
     const element = this.dropIn,
       drop = this.box.drop;
     this.tagFilterResults?.(!!drop); // (the phone's topic list and these results share the place under the pill)
@@ -32,10 +38,10 @@ class WorkHomeDrop {
     if (!drop) {
       // close smoothly: keep what is showing until the box has folded away
       this.dropEl.addClass('is-empty');
-      this.dropTimer = startTimeout(this, () => element.empty(), WH_DROP_CLOSE_MS);
+      this.dropTimer = startTimeout(this, () => clearDropIn(element), WH_DROP_CLOSE_MS);
       return;
     }
-    element.empty();
+    clearDropIn(element);
     this.dropEl.removeClass('is-empty');
     if (drop.kind === 'find')
       return this.phoneHero ? this.drawPhoneFind(element, drop.hits) : this.drawFind(element, drop.hits);
@@ -162,6 +168,7 @@ class WorkHomeDrop {
   }
 
   drawAnswer(element, first) {
+    markDropAnswer(element); // (the box is marked: css reads it, no :has)
     const sec = element.createEl('section', {
       cls: 'wh-answer' + (first.guess ? '' : ' is-solo'),
       attr: { 'aria-label': 'Answer' }

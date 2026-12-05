@@ -105,6 +105,8 @@ class WorkSettingTab extends PluginSettingTab {
   }
 
   switchBtn(parent, spec) {
+    // (a line with a switch is marked: css reads it, no :has)
+    if (parent.hasClass('wh-pg-line')) parent.addClass('wh-pg-has-switch');
     const element = parent.createEl('button', {
       cls: 'wh-set-switch' + (spec.isOn ? ' is-on' : ''),
       attr: {

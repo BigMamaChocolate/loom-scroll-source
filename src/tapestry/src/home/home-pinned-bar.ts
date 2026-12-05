@@ -8,6 +8,7 @@
 import type { LoomEl } from '../types/dom';
 import type { HomePinPartState } from './home-view-state';
 const { HERO_MOVE_MS, getIsBarPinned, getIsFieldCaught } = require('./home-pinned-bar-state.ts');
+const { syncHeroDrop, clearDropIn } = require('./home-hero-marks.ts');
 
 interface WorkHomePinnedBar extends HomePinPartState {}
 class WorkHomePinnedBar {
@@ -98,7 +99,7 @@ class WorkHomePinnedBar {
       parts = which === 'pinned' ? this.pinBoxParts : this.heroBoxParts,
       hasFocus = !!old && document.activeElement === old;
     this.dropEl.addClass('is-empty');
-    this.dropIn.empty();
+    clearDropIn(this.dropIn);
     this.boxInUse = which;
     this.input = parts.input;
     this.dropEl = parts.dropEl;
@@ -106,6 +107,7 @@ class WorkHomePinnedBar {
     this.input.value = this.box.text || '';
     this.syncBox();
     if (this.box.drop) this.drawDrop();
+    else syncHeroDrop(this.root); // (the old field's drop was emptied above)
     if (hasFocus) {
       this.input.focus({ preventScroll: true });
       (this.input as unknown as HTMLInputElement).setSelectionRange?.(this.input.value.length, this.input.value.length);

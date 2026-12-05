@@ -56,15 +56,23 @@
     scroll-timeline: --tp-home-page block;
   }
   .tp-home:not(.is-static, .tp-l2-still) .tp-hero-win > .tp-art-layer {
-    display: block;
     position: absolute;
     inset: 0;
     pointer-events: none;
     transform-origin: 50% 0;
     will-change: transform;
-    animation: tp-hero-art-drift linear both;
     animation-timeline: --tp-home-page;
     animation-range: 0 calc(640px / var(--tp-hero-zoom, 1));
+  }
+  /* the layer's own box and the drift only where motion is allowed: under reduced motion the layer stays display: contents
+     (art-banner.css) with no animation, which the old reduced-motion override forced */
+  @media (prefers-reduced-motion: no-preference) {
+    .tp-home:not(.is-static, .tp-l2-still) .tp-hero-win > .tp-art-layer {
+      display: block;
+      animation: tp-hero-art-drift linear both;
+      animation-timeline: --tp-home-page;
+      animation-range: 0 calc(640px / var(--tp-hero-zoom, 1));
+    }
   }
 }
 @keyframes tp-hero-art-drift {
@@ -73,12 +81,6 @@
   }
   to {
     transform: translate3d(0, calc(-256px / var(--tp-hero-zoom, 1)), 0) scale(calc(1 + 0.4572 / var(--tp-hero-zoom, 1)));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tp-home .tp-hero-win > .tp-art-layer {
-    animation: none !important;
-    display: contents !important;
   }
 }
 .tp-home .tp-hero-ride,
@@ -98,7 +100,7 @@
 }
 /* light palette, no picture in the window: the window is the palette's panel (cream), so the cream-over-picture line art
    vanished on it (1.1:1). It takes the mute role, the line colour of an empty light tile (2026-11-21, plan step 4). */
-.tp-home:is(.tp-l2-light, .tp-light-palette) .tp-hero-win:not(:has(.tp-own-img)) .tp-hero-ride svg {
+.tp-home:is(.tp-l2-light, .tp-light-palette) .tp-hero-win.tp-no-own-img .tp-hero-ride svg {
   color: var(--tp-l2-mute);
   stroke: var(--tp-l2-mute);
 }
@@ -152,13 +154,14 @@
 .tp-home .tp-hero-panel .tp-parked-where {
   zoom: calc(1 / var(--tp-hero-zoom, 1));
 }
-/* what the search shows is solid and on top: the greeting steps aside while it is open */
+/* what the search shows is solid and on top: the greeting steps aside while it is open. The hide is !important so it beats the
+   opening's visibility: visible on the greeting's word slots (home-opening.css, not important), whatever the opening's selectors weigh */
 .tp-home .tp-hero-panel .tp-drop {
   position: relative;
   z-index: 4;
 }
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty)) .tp-greet,
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty)) .tp-greet * {
+.tp-home.tp-drop-open.tp-drop-open .tp-greet,
+.tp-home.tp-drop-open.tp-drop-open .tp-greet * {
   visibility: hidden !important;
 }
 /* the results drop below the hero (user's pick, N1 mock option 1 "below hero"): one panel the full width of the hero row, its
@@ -184,56 +187,10 @@
   --tp-drop-hits: 0;
   --tp-drop-extra: 0;
 }
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-keys) {
-  --tp-drop-base: 96px;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list[role='listbox'] .tp-row:nth-child(1)) {
-  --tp-drop-hits: 1;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list[role='listbox'] .tp-row:nth-child(2)) {
-  --tp-drop-hits: 2;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list[role='listbox'] .tp-row:nth-child(3)) {
-  --tp-drop-hits: 3;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list[role='listbox'] .tp-row:nth-child(4)) {
-  --tp-drop-hits: 4;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list[role='listbox'] .tp-row:nth-child(5)) {
-  --tp-drop-hits: 5;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list[role='listbox'] .tp-row:nth-child(6)) {
-  --tp-drop-hits: 6;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(1)) {
-  --tp-drop-extra: 1;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(2)) {
-  --tp-drop-extra: 2;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(3)) {
-  --tp-drop-extra: 3;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(4)) {
-  --tp-drop-extra: 4;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(5)) {
-  --tp-drop-extra: 5;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(6)) {
-  --tp-drop-extra: 6;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(7)) {
-  --tp-drop-extra: 7;
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty) .tp-results-list:not([role='listbox']) .tp-row:nth-child(8)) {
-  --tp-drop-extra: 8;
-}
-/* not a find list (an answer, a parked line, a note): the cap */
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty)):not(:has(.tp-hero-panel .tp-results-list)) {
-  --tp-drop-base: var(--tp-drop-cap);
-}
-.tp-home:has(.tp-hero-panel .tp-drop:not(.is-empty)) .tp-hero-row {
+/* the drop's state is written on the root by home-hero-marks.ts (it replaced a descendant-state selector the store scanner flags): the class
+   tp-drop-open while the hero's drop is not empty, and --tp-drop-base / --tp-drop-hits / --tp-drop-extra as inline values
+   (96 px with the key line, the cap when it is not a find list, the match and extra row counts); all are cleared when the drop closes */
+.tp-home.tp-drop-open .tp-hero-row {
   margin-bottom: calc(
     (var(--tp-drop-base) + 48px * (var(--tp-drop-hits) + var(--tp-drop-extra))) / var(--tp-hero-zoom, 1)
   );
@@ -372,12 +329,12 @@
     transform: rotate(360deg);
   }
 }
-.tp-home.tp-l2-still .tp-hero-frame {
-  animation: none !important;
+body .tp-home.tp-l2-still .tp-hero-frame {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tp-home .tp-hero-frame {
-    animation: none !important;
+  body .tp-home .tp-hero-frame {
+    animation: none;
   }
 }
 .tp-home .tp-hero-clock {
@@ -619,9 +576,13 @@
 }
 .tp-home:not(.is-first) .tp-hero-pin > .tp-cue,
 .tp-home.is-first .tp-hero-pin > .tp-cue.tp-cue-first {
-  opacity: 1 !important;
   pointer-events: auto;
   transition: opacity 0.7s ease 0.45s;
+}
+/* the cue shows over the hovered base rule (button.tp-cue:hover, opacity 0): body and the button type lift it past that */
+body .tp-home:not(.is-first) .tp-page .tp-hero-pin > button.tp-cue,
+body .tp-home.is-first .tp-page .tp-hero-pin > button.tp-cue.tp-cue-first {
+  opacity: 1;
 }
 
 /* the held hero: the row is tall and the pin sticks while there are scroll timelines. The cue stays for as long as the band under
@@ -658,10 +619,10 @@
   display: none;
 }
 /* Obsidian's own reduced-motion setting (the root is marked .tp-l2-still): the header is just shown or hidden, no fade */
-.tp-home.tp-l2-still .tp-hero-pin > .tp-hero-head,
-.tp-home.tp-l2-still .tp-greet,
-.tp-home.tp-l2-still .tp-hero-head .tp-l2-rule {
-  transition: none !important;
+body .tp-home.tp-l2-still .tp-hero-pin > .tp-hero-head,
+body .tp-home.tp-l2-still .tp-greet,
+body .tp-home.tp-l2-still .tp-hero-head .tp-l2-rule {
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .tp-home .tp-hero-pin,
@@ -669,11 +630,11 @@
   .tp-home .tp-greet,
   .tp-home .tp-page button.tp-cue,
   .tp-home .tp-hero-head .tp-l2-rule {
-    transition: none !important;
+    transition: none;
   }
   .tp-home .tp-cue-dot,
   .tp-home .tp-cue-in {
-    animation: none !important;
+    animation: none;
   }
 }
 
@@ -746,11 +707,11 @@ body .tp-home.tp-ph-on .tp-ph-row:last-child:focus-visible {
 }
 /* reduced motion (the system setting, or Obsidian's own tp-l2-still): the rows just appear */
 body .tp-home.tp-l2-still.tp-ph-on .tp-ph-row {
-  animation: none !important;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   body .tp-home.tp-ph-on .tp-ph-row {
-    animation: none !important;
+    animation: none;
   }
 }
 

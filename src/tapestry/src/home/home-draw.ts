@@ -7,6 +7,7 @@ const { applyHomeFeed, getHomeOrderFeed } = require('../../../shuttle/src/home/f
 const { HOME_ROW_NAMES_LOOK } = require('../../../shuttle/src/home/rows.ts');
 const { getHeroFrameSvg, getHeroCornerSvg } = require('./home-hero-art.ts');
 const { drawSvgInto } = require('../art/svg-nodes.ts');
+const { syncHeroDrop } = require('./home-hero-marks.ts');
 
 class WorkHomeDraw {
   [member: string]: any;
@@ -145,6 +146,7 @@ class WorkHomeDraw {
     if (!isStartOpen) this.heroHead.createDiv({ cls: 'wh-l2-rule' });
 
     const win = pin.createDiv({ cls: 'wh-hero-win' });
+    win.addClass('wh-no-own-img'); // (markHeroPicture takes the class off once an own picture is in)
     this.artLayer = win.createDiv({ cls: 'wh-art-layer' });
     this.drawHeroArtButton?.(win); // (the hero picture's ⚙: the same edit layer as a card's, home-card-art.ts)
 
@@ -177,6 +179,7 @@ class WorkHomeDraw {
     cueIn.createDiv({ cls: 'wh-cue-k', text: 'Scroll' });
     cueIn.createDiv({ cls: 'wh-cue-line' }).createSpan({ cls: 'wh-cue-dot' });
     this.registerDomEvent(this.cue, 'click', () => this.scrollToFeed());
+    syncHeroDrop(this.root); // (a redrawn hero starts with its drop empty: the root's marks follow)
   }
 
   // The phone hero (the phone layout), type on the ground: the hero section holds the date, the time and the greeting.
@@ -203,6 +206,7 @@ class WorkHomeDraw {
     this.dropIn = this.dropEl.createDiv({ cls: 'wh-drop-in' });
     this.drawLiveRegion(this.dropEl);
     this.tick();
+    syncHeroDrop(this.root); // (no hero panel on the phone: the desktop's marks are cleared)
   }
 
   // The one live region (not visible, always there): it says "Parked." and the looking line (home-drop.ts setLive).

@@ -57,6 +57,7 @@ function drawLineRow(box: any, label: string): any {
 /** A row with a text field on the right. @returns the input */
 function drawFieldRow(box: any, spec: FieldRow): any {
   const row = drawLineRow(box, spec.label);
+  row.addClass('wh-pg-has-field'); // (the line is marked: css reads it, no :has)
   const input = row.createEl('input', {
     cls: 'wh-pg-field',
     attr: {
@@ -74,6 +75,7 @@ function drawFieldRow(box: any, spec: FieldRow): any {
 /** A row with a choice list on the right. @returns the select */
 function drawChoiceRow(box: any, spec: ChoiceRow): any {
   const row = drawLineRow(box, spec.label);
+  row.addClass('wh-pg-has-field'); // (the line is marked: css reads it, no :has)
   const select = row.createEl('select', { cls: 'wh-pg-field', attr: { 'aria-label': spec.label, 'data-k': spec.key } });
   setChoiceOptions(select, spec.choices);
   select.value = spec.value;
