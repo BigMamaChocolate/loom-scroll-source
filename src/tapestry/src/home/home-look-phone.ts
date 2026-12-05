@@ -8,6 +8,7 @@
 // Pure: no Obsidian, no DOM. Tested in Node: tapestry/test/home/home-look-phone.test.js.
 const { COVER_H, NO_LINES, PICTURE_H } = require('./home-look-narrow.ts');
 const { isPhoneCardHidden } = require('./home-phone-empty-rules.ts');
+const { getQuietRows } = require('./home-look-quiet-tiles.ts');
 import type { Part, Row, RowMore } from '../types/look-pack';
 
 const PHONE_CORNER = 28;
@@ -39,8 +40,10 @@ const toPlain = (part: Part): PhonePart => ({
   symbol: NO_LINES.has(part.id) ? undefined : part.symbol
 });
 
-/** Whether a part is left out: tiles, empty partners outside an interlock and the small foot circle are not drawn. */
-const isLeftOut = (part: Part): boolean => part.source.kind === 'tile' || LEFT_OUT.has(part.id);
+/** Whether a part is left out: tiles, empty partners outside an interlock and the small foot circle are not drawn. A
+ *  held seat (`held`: the build's `quiet` roles, Personal's Todos seat) keeps its quiet tile, as on the desktop. */
+const isLeftOut = (part: Part, held: string[] = []): boolean =>
+  (part.source.kind === 'tile' && !held.includes(part.id)) || LEFT_OUT.has(part.id);
 
 /** The height of a plain card: text grows to its words (no minimum), a picture or cover keeps a set height. */
 function getPlainSize(part: Part): { h: number; canGrow: boolean } {
@@ -82,11 +85,11 @@ function getHornEntry(verbal: Part, ask: Part): Made {
 }
 
 /** One group as entries: the horn, or plain cards (a circle pair included). */
-function getGroupEntries(group: Part[]): Made {
+function getGroupEntries(group: Part[], held: string[]): Made {
   const verbal = find(group, 'verbal'),
     ask = find(group, 'ask');
   if (group[0].group === 'n1' && verbal && ask) return getHornEntry(verbal, ask);
-  return { entries: group.filter((part) => !isLeftOut(part)).map(makeCard), isNextUsed: false };
+  return { entries: group.filter((part) => !isLeftOut(part, held)).map(makeCard), isNextUsed: false };
 }
 
 const isInterlock = (entry: PhoneEntry | undefined): boolean => !!entry && entry.kind === 'horn';
@@ -95,12 +98,33 @@ const isInterlock = (entry: PhoneEntry | undefined): boolean => !!entry && entry
 const getPlainEntries = (entry: HornEntry): CardEntry[] =>
   [entry.upper, entry.lower].map((part) => ({ kind: 'card', part, ...getPlainSize(part) }));
 
+/** A held seat the phone would hide (an empty card with no button, e.g. one that only shows a sample) is the desktop's
+ *  quiet tile instead (getQuietRows), so the seat never just vanishes. Other parts are not touched. */
+const getHeldTiles = (rows: Row[], hasAction: (label: string) => boolean, held: string[]): Row[] => {
+  const isHidden = (part: Part): boolean => held.includes(part.id) && isPhoneCardHidden(part, hasAction);
+  // (rows with no such seat are handed on as they are: nothing downstream sees a copy)
+  return rows.map((row) =>
+    row.parts.some(isHidden)
+      ? {
+          ...row,
+          parts: row.parts.map((part) =>
+            isHidden(part) ? getQuietRows([{ ...row, parts: [part] }], () => false)[0].parts[0] : part
+          )
+        }
+      : row
+  );
+};
+
 /** The board's rows as the phone's column. Now comes out of its row to sit first, with no label. */
-function getLookPhone(rows: Row[], hasAction: (label: string) => boolean = () => false): PhoneEntry[] {
+function getLookPhone(
+  rows: Row[],
+  hasAction: (label: string) => boolean = () => false,
+  held: string[] = []
+): PhoneEntry[] {
   let now: Part | undefined;
   let life: Part | undefined;
   const entries: PhoneEntry[] = [];
-  for (const row of rows) {
+  for (const row of getHeldTiles(rows, hasAction, held)) {
     const parts = row.parts.filter((part) => {
       // (an empty card with no button is not drawn on the phone; a horn then loses its partner and is one plain card,
       // and a row left with no card has no label: home-phone-empty-rules.ts)
@@ -116,7 +140,7 @@ function getLookPhone(rows: Row[], hasAction: (label: string) => boolean = () =>
     const groups = getGroups(parts),
       body: PhoneEntry[] = [];
     for (let index = 0; index < groups.length; index++) {
-      const made = getGroupEntries(groups[index]);
+      const made = getGroupEntries(groups[index], held);
       if (made.isNextUsed) index++;
       body.push(...made.entries);
     }

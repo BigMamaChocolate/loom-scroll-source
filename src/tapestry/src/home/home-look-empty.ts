@@ -20,6 +20,7 @@ const {
 const { setAct } = require('./home-acts.ts');
 const { drawAddPlus } = require('../art/look-add-plus.ts');
 const { drawSvgInto } = require('../art/svg-nodes.ts');
+const { watchAddOutline } = require('./home-look-add-outline.ts');
 
 const SAMPLE_PILL = 'Sample';
 const ADD_PROJECT_WORDS = 'Add more projects';
@@ -142,6 +143,7 @@ class WorkHomeLookEmpty {
     words.createDiv({ cls: 'wh-chip', attr: { 'aria-hidden': 'true' } }); // (holds the line a cover's chip takes)
     setAct(button, 'click', { do: 'actMakeHintNote', args: { kind: 'project' } });
     slot.setAttribute('data-add-project', 'true');
+    watchAddOutline(slot); // (the dotted edge, drawn to the card's own corners once the layout has shaped it)
     slot.parentElement?.classList.add('wh-l2-covers'); // (the stage is marked: css reads it, no :has)
   }
 

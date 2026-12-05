@@ -5,6 +5,7 @@ import type { HomeHeroState } from './home-view-state';
 const { getLookHeroState, getLookHeroSizes, isLookHeroStatic, LANDING_AT } = require('./home-hero-state.ts');
 const { getScrollBehavior, updatePhoneParallax } = require('./home-hero-phone.ts');
 const { getPageGutter, getPageInner, LOOK_HERO_CLOCK_SIZE } = require('../art/look-tokens.ts');
+const { startTimeout, startFrame } = require('../pieces/owned-timers.ts');
 
 // (the shared fields and the other parts' methods come from home-view-state.ts)
 interface WorkHomeHero extends HomeHeroState {}
@@ -46,7 +47,8 @@ class WorkHomeHero {
     // (the phone has no landing state: only its pill follows the scroll; a redraw may have moved the page)
     if (this.phoneHero) {
       this.syncPhonePin?.();
-      return void updatePhoneParallax(this.contentEl); // (the pictures start where the page is: home-phone-parallax.ts)
+      // (the pictures start where the page is: home-phone-parallax.ts)
+      return void updatePhoneParallax(this.contentEl, this);
     }
     if (this.holdSmall) return; // (a first visit opens small: pick G)
     const next = getLookHeroState(this.contentEl.scrollTop, this.first ? 'landing' : 'collapsed');
@@ -65,8 +67,8 @@ class WorkHomeHero {
       this.syncHero();
       this.joinHeld?.(); // (a scroll to the top ignored during the redraw must not strand a held refresh)
     };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(clear));
-    else setTimeout(clear, 0);
+    if (typeof requestAnimationFrame === 'function') startFrame(this, () => startFrame(this, clear));
+    else startTimeout(this, clear, 0);
   }
 
   setHero(state) {

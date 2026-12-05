@@ -6,6 +6,8 @@
 // ones are fitted. A column and the phone fit everything at once (their rows grow to their words).
 // Tested in Node: tapestry/test/home/home-look-fit-later.test.js.
 
+const { startFrame } = require('../pieces/owned-timers.ts');
+
 type Screen = { top: number; bottom: number };
 type Box = { top: number; bottom: number };
 type Slot = { row?: string; el: { isConnected?: boolean; getBoundingClientRect?: () => Box } };
@@ -25,9 +27,12 @@ const FRAME_BUDGET_MS = 6;
 const BEHIND_SCREENS = 0.5;
 const AHEAD_SCREENS = 1;
 
-/** The frames of the page (none in Node: everything is fitted at once). */
-const getPageFrame = (): Frame => ({
-  requestFrame: typeof requestAnimationFrame === 'function' ? (step) => requestAnimationFrame(step) : undefined,
+/** The frames of the page (none in Node: everything is fitted at once); they stop when the view `owner` closes. */
+const getPageFrame = (owner?: object): Frame => ({
+  requestFrame:
+    typeof requestAnimationFrame === 'function'
+      ? (step) => (owner ? startFrame(owner as any, step) : requestAnimationFrame(step))
+      : undefined,
   now: () => performance.now(),
   budgetMs: FRAME_BUDGET_MS
 });

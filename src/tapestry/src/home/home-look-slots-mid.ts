@@ -103,6 +103,9 @@ const PROJECTS: Recipe = {
 // widths follow the shared gutter lines (rule 68): the bubble takes columns 1 to 8, Thin notes 9 to 12; the first
 // band is 480 tall (the board's 540, a little shorter: user, 2026-11-11)
 const FIRST_BAND_H = 480;
+// the bubble's own corners: the lower right is square so the clip's tail ends in a point (a rounded box corner would
+// shave it off, the owner's review C1)
+const BUBBLE_TIP_RADII = '28px 28px 0px 28px';
 // the first band, left: the verbal card over the open loops (the bubble, always whole: one without data says so)
 const verbalGroup: Group = {
   id: 'n1',
@@ -112,7 +115,15 @@ const verbalGroup: Group = {
       natW: (total) => getSpanW(total, 1, BUBBLE_LAST_COLUMN),
       interlock: { name: 'bubble', size: (slot) => ({ w: slot.w, h: FIRST_BAND_H }) },
       parts: [
-        { id: 'verbal', fill: 'verbal', from: 0, tone: 'teal', clip: 'verbal', symbol: 'halo' },
+        {
+          id: 'verbal',
+          fill: 'verbal',
+          from: 0,
+          tone: 'teal',
+          clip: 'verbal',
+          radius: BUBBLE_TIP_RADII,
+          symbol: 'halo'
+        },
         { id: 'ask', fill: 'ask', from: 1, tone: 's2', keep: ['radius'] }
       ]
     }

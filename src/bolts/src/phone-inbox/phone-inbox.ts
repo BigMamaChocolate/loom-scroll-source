@@ -14,6 +14,8 @@
 // setPhoneCaptureLabel(adapter, path, { label, isDone }) -> { ok } | { ok: false, error }: the label picked on the
 // phone
 // is saved in the capture's own file (never the page); the PC applies it when it folds the capture in.
+// setPhoneCaptureText(adapter, path, text) -> { ok } | { ok: false, error }: the same for the words (an edit on the
+// phone): only the words change; the context, label and tick stay.
 // A file that does not end in a newline is still being delivered by git: it waits for the next pass.
 
 const { formatCaptureRecord, parseCaptureRecord } = require('./capture-record.js');
@@ -118,6 +120,29 @@ async function setPhoneCaptureLabel(
   }
 }
 
+/** Saves edited words in the waiting capture's own file; the Shortcut's context, the label and the tick stay as they
+ * were. Never touches the Scratch page. Empty words, a capture the PC already moved, or one still arriving: refused,
+ * nothing written. */
+async function setPhoneCaptureText(
+  adapter: PhoneAdapter,
+  path: string,
+  text: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const words = String(text || '').trim();
+    if (!words) return { ok: false, error: 'Write something first' };
+    if (!(await adapter.exists(path))) return { ok: false, error: 'That thought has moved to the page already' };
+    const raw = String(await adapter.read(path)).replace(/\r\n/g, '\n');
+    if (!raw.endsWith('\n')) return { ok: false, error: 'That thought is still arriving' };
+    const record = parseCaptureRecord(raw);
+    const mark = { label: record.label ?? null, isDone: record.isDone ?? null };
+    await adapter.write(path, formatCaptureRecord(words, record.context, mark));
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /** The captures still waiting in _phone-inbox\ (not yet on the PC's page), oldest first, as { name, path, text,
  * context, time }. A file with no closing newline is still arriving and is left out; so is one with no words. */
 async function listPhoneCaptures(adapter: PhoneAdapter): Promise<PendingCapture[]> {
@@ -211,6 +236,7 @@ if (typeof module !== 'undefined')
     movePhoneInbox,
     movePhoneCaptureToDone,
     setPhoneCaptureLabel,
+    setPhoneCaptureText,
     listPhoneCaptures,
     getCaptureTime
   };

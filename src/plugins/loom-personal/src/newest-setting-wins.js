@@ -15,6 +15,9 @@ const CHANGED_ON_KEY = 'changedOn';
 const KEPT_KEY = 'syncedKept';
 /** Keys this guard never touches. */
 const LEFT_ALONE = ['decisions', 'decisionsCleared', CHANGED_ON_KEY];
+/** A value that is never stamped: it has no time, so any value another device saved wins over it. The start card's
+ * first-run word: a device's first load must not undo a 'done' saved elsewhere (the command's 'home' is stamped). */
+const UNSTAMPED_VALUES = { firstRun: 'first' };
 
 /** @typedef {{ values: Record<string, any>, changedOn: Record<string, number> }} Kept */
 
@@ -99,8 +102,11 @@ function getKeptSnapshot(settings, changedOn, skip) {
 function getStampsAfterSave({ settings, kept, changedOn, skip, now }) {
   const stamps = getCleanStamps(changedOn);
   const keys = new Set([...Object.keys(settings || {}), ...Object.keys(kept.values)]);
-  for (const key of keys)
-    if (getIsGuarded(key, skip) && getText((settings || {})[key]) !== getText(kept.values[key])) stamps[key] = now;
+  for (const key of keys) {
+    if (!getIsGuarded(key, skip) || getText((settings || {})[key]) === getText(kept.values[key])) continue;
+    if (key in UNSTAMPED_VALUES && (settings || {})[key] === UNSTAMPED_VALUES[key]) delete stamps[key];
+    else stamps[key] = now;
+  }
   return getCleanStamps(stamps);
 }
 

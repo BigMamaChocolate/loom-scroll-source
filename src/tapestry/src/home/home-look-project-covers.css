@@ -62,11 +62,11 @@
 }
 .tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-cover-name,
 .tp-home.tp-look .tp-l2-narrow .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-cover-name {
-  bottom: 20px;
+  bottom: 21px; /* (21: the label's text box runs 1 px past its line, so 20 left 19 px of edge room) */
 }
 .tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-add-project,
 .tp-home.tp-look .tp-l2-narrow .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-add-project {
-  padding-bottom: 20px;
+  padding-bottom: 21px;
 }
 .tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] .tp-l2-add-words,
 .tp-home.tp-look .tp-l2-narrow .tp-l2-row[data-row='projects'] .tp-l2-add-words {

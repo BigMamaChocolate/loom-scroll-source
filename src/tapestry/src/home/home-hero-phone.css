@@ -265,7 +265,6 @@ body .tp-home.tp-ph-on .tp-page .tp-ph-topdock button.tp-ph-up {
   height: 44px;
   margin: 0;
   padding: 0;
-  border: 0;
   border-radius: 50%;
   background: var(--tp-l2-s3); /* (the mock's look: a dark surface, a 1 px edge, the drawn arrow in the brand ochre) */
   border: 1px solid var(--tp-l2-edge);

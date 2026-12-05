@@ -2,6 +2,7 @@
 // Tapestry (view): Home: what sits under the box (find results, an answer, Parked) and the buttons.
 import type { HomeDropState } from './home-view-state';
 const { Notice } = require('obsidian');
+const { startTimeout, stopTimeout } = require('../pieces/owned-timers.ts');
 const { drawArt, ICON } = require('../art/art-icons.ts');
 const { GUESS_ART } = require('../art/art-line.ts');
 const { getPhoneResultRows } = require('./home-hero-state.ts');
@@ -24,14 +25,14 @@ class WorkHomeDrop {
     const element = this.dropIn,
       drop = this.box.drop;
     this.tagFilterResults?.(!!drop); // (the phone's topic list and these results share the place under the pill)
-    window.clearTimeout(this.dropTimer);
-    window.clearTimeout(this.parkedTimer);
+    stopTimeout(this, this.dropTimer);
+    stopTimeout(this, this.parkedTimer);
     this.setLive(this.getLiveWords(drop));
     if (!drop || drop.kind !== 'find') this.phoneRowsShown = null; // (the list is gone: its rows enter again next time)
     if (!drop) {
       // close smoothly: keep what is showing until the box has folded away
       this.dropEl.addClass('is-empty');
-      this.dropTimer = window.setTimeout(() => element.empty(), WH_DROP_CLOSE_MS);
+      this.dropTimer = startTimeout(this, () => element.empty(), WH_DROP_CLOSE_MS);
       return;
     }
     element.empty();
@@ -223,7 +224,7 @@ class WorkHomeDrop {
     });
     // closes only the card; the note stays parked
     close.addEventListener('click', () => {
-      window.clearTimeout(this.parkedTimer);
+      stopTimeout(this, this.parkedTimer);
       this.box.setDrop(null);
       this.drawDrop();
     });
@@ -237,14 +238,18 @@ class WorkHomeDrop {
     // the card goes on its own; a finger or pointer on it holds it
     const drop = this.box.drop;
     const startTimer = () => {
-      window.clearTimeout(this.parkedTimer);
-      this.parkedTimer = window.setTimeout(() => {
-        if (this.box.drop !== drop) return;
-        this.box.setDrop(null);
-        this.drawDrop();
-      }, WH_PARKED_SHOW_MS);
+      stopTimeout(this, this.parkedTimer);
+      this.parkedTimer = startTimeout(
+        this,
+        () => {
+          if (this.box.drop !== drop) return;
+          this.box.setDrop(null);
+          this.drawDrop();
+        },
+        WH_PARKED_SHOW_MS
+      );
     };
-    const holdTimer = () => window.clearTimeout(this.parkedTimer);
+    const holdTimer = () => stopTimeout(this, this.parkedTimer);
     sec.addEventListener('pointerenter', holdTimer);
     sec.addEventListener('pointerdown', holdTimer);
     sec.addEventListener('pointerleave', startTimer);

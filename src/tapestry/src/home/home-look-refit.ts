@@ -114,7 +114,7 @@ function fitLookChanged(view, job: FitJob): void {
     view.keepGlyphsClear?.(row);
     for (const item of row) (item.el as any).removeAttribute?.(WAITING);
   };
-  fitLookLater(later, fitRow, { ...(job.frame || getPageFrame()), isStale });
+  fitLookLater(later, fitRow, { ...(job.frame || getPageFrame(view)), isStale });
 }
 
 /**

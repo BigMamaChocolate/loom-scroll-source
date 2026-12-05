@@ -3,6 +3,7 @@
 const { TFile, Notice } = require('obsidian');
 const { runAction } = require('../../../shuttle/src/actions/actions.ts');
 const { getWhArtFrill } = require('../art/art.ts');
+const { startTimeout, stopTimeout } = require('../pieces/owned-timers.ts');
 const { getWhIsPicture } = require('../art/images.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
 const { getWhLabelWord } = require('../art/labels.ts');
@@ -162,14 +163,15 @@ class WorkHomeCards {
       if (slot.settled) return; // (a read that answers after its bound is ignored)
       slot.text = text;
       slot.settled = true;
-      if (timer !== null) clearTimeout(timer);
+      if (timer !== null) stopTimeout(this, timer);
       this.flushQuoteQueue(queue);
     };
     // (a read that has not answered within the bound settles as no line, so it cannot hold back the cards after it)
-    timer = setTimeout(() => {
+    const giveUp = () => {
       console.debug(`Home: the note read for a picture quote did not answer in ${WH_QUOTE_READ_BOUND_MS} ms`, note);
       settle('');
-    }, WH_QUOTE_READ_BOUND_MS);
+    };
+    timer = startTimeout(this, giveUp, WH_QUOTE_READ_BOUND_MS);
     app.vault
       .cachedRead(file)
       .then((text) => settle(text))

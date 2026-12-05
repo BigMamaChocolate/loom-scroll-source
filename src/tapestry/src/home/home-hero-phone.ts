@@ -14,8 +14,9 @@ const {
 } = require('./home-hero-state.ts');
 const { drawGreetingWord } = require('./home-greeting-word.ts');
 const { getGreetingRoll } = require('./home-roll-plan.ts');
-const { drawClockCells, rollLine } = require('./home-roll-view.ts');
+const { makeRoller } = require('./home-roll-view.ts');
 const { scrollToTop } = require('./home-scroll-top-view.ts');
+const { startTimeout, startFrame } = require('../pieces/owned-timers.ts');
 const { isReducedMotion, isPhoneDevice } = require('./home-constants.ts');
 
 /** How a page scroll moves: at once under reduced motion (the system's, Obsidian's or the page's), else smoothly.
@@ -43,14 +44,17 @@ function getParallaxShift(cardTop: number, cardHeight: number, viewHeight: numbe
 /** The pictures that move (a liked video's player is an iframe: it stays). */
 const PICTURES = '.wh-ph-feed .wh-ph-part :is(.wh-pic-img, img.wh-ph-media-pic)';
 
-let frame = 0;
+/** The views whose parallax frame is on its way (each view has its own, so one view closing frees only itself). */
+const waitingOwners = new WeakSet<object>();
 
 /** @param scroller the page's scroll container (Home's content element)
+ *  @param owner the Home view (the frame stops when it closes)
  *  Moves the pictures of the cards on screen, once per frame however many scroll events came. */
-function updatePhoneParallax(scroller: HTMLElement): void {
-  if (frame || isReducedMotion()) return;
-  frame = window.requestAnimationFrame(() => {
-    frame = 0;
+function updatePhoneParallax(scroller: HTMLElement, owner: object): void {
+  if (waitingOwners.has(owner) || isReducedMotion()) return;
+  waitingOwners.add(owner);
+  startFrame(owner, () => {
+    waitingOwners.delete(owner);
     const viewHeight = scroller.clientHeight || window.innerHeight,
       viewTop = scroller.getBoundingClientRect().top;
     scroller.querySelectorAll(PICTURES).forEach((pic: HTMLElement) => {
@@ -77,7 +81,7 @@ class WorkHomeHeroPhone {
   // A scroll on the phone: the pill catches or lets go; back at the top, the cards that were waiting join the feed.
   onPhoneScroll() {
     this.syncPhonePin();
-    updatePhoneParallax(this.contentEl); // (the pictures drift inside their cards: home-phone-parallax.ts)
+    updatePhoneParallax(this.contentEl, this); // (the pictures drift inside their cards: home-phone-parallax.ts)
     if (this.waiting && this.waiting.length && this.contentEl.scrollTop <= LANDING_AT) this.joinWaiting();
   }
 
@@ -107,7 +111,7 @@ class WorkHomeHeroPhone {
   // The caret on the pill: back to the top, always all the way (driven by hand: home-scroll-top-view.ts), then the
   // linked OO in GOOD pulses once.
   scrollPhoneToTop() {
-    scrollToTop(this.contentEl, { isStill: this.isPhoneStill(), onArrive: () => this.playPhonePulse() });
+    scrollToTop(this.contentEl, { isStill: this.isPhoneStill(), onArrive: () => this.playPhonePulse(), owner: this });
   }
 
   // Reduced motion, by the system, by Obsidian's own setting (the root class) or by the page.
@@ -124,16 +128,17 @@ class WorkHomeHeroPhone {
     pair.removeClass('is-pulse');
     void pair.offsetWidth; // (a pulse still playing starts again)
     pair.addClass('is-pulse');
-    setTimeout(() => pair.removeClass('is-pulse'), PULSE_MS);
+    startTimeout(this, () => pair.removeClass('is-pulse'), PULSE_MS);
   }
 
   // The clock, the AM/PM and the date line. A changed digit rolls, the date rolls when it changes (midnight); the first
   // draw, and still motion, set the text with no roll (the opening owns the arrival).
   drawPhoneTime(clock) {
     const isFirst = this.clockText === undefined || this.isPhoneStill();
+    const roller = makeRoller(this);
     if (this.clockText !== clock.time || !this.hourEl.textContent)
-      drawClockCells(this.hourEl, clock.time, isFirst ? null : this.clockText);
-    rollLine(this.dayEl, clock.dayLine, isFirst ? null : this.dayText);
+      roller.drawClockCells(this.hourEl, clock.time, isFirst ? null : this.clockText);
+    roller.rollLine(this.dayEl, clock.dayLine, isFirst ? null : this.dayText);
     this.minEl.setText(clock.period);
     this.clockText = clock.time;
     this.dayText = clock.dayLine;
@@ -209,7 +214,11 @@ class WorkHomeHeroPhone {
       greet = this.greetEl;
     if (mode === 'word2' && this.greetWord2) {
       // (the day part changed: GOOD and its linked OO are left alone, the second word rolls to the new one)
-      rollLine(this.greetWord2, words.word2, this.isPhoneStill() ? null : getPhoneGreeting(this.greetKey).word2);
+      makeRoller(this).rollLine(
+        this.greetWord2,
+        words.word2,
+        this.isPhoneStill() ? null : getPhoneGreeting(this.greetKey).word2
+      );
       greet.setAttr('aria-label', words.label);
       this.greetKey = greeting;
       return;

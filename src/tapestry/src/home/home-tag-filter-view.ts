@@ -9,6 +9,7 @@
 // Tested in Node: tapestry/test/home/home-tag-filter-view.test.js; the pure parts have their own tests.
 import type { HomeRestPartState } from './home-view-state';
 const { getTagCounts, getTopicLabel } = require('./home-tag-topics.ts');
+const { startFrame } = require('../pieces/owned-timers.ts');
 const { getTopicOrder } = require('./home-tag-topic-order.ts');
 const { isRepeatCard } = require('./home-tag-filter-cards.ts');
 const { getNextMenu } = require('./home-tag-menu-state.ts');
@@ -177,8 +178,7 @@ class HomeTagFilter {
     // (a shorter page can no longer scroll to the pill: the browser clamps the scroll after this call, so the pill's
     // caught state is read again then)
     this.syncPhonePin?.();
-    if (typeof window !== 'undefined' && window.requestAnimationFrame)
-      window.requestAnimationFrame(() => this.syncPhonePin?.());
+    if (typeof window !== 'undefined' && window.requestAnimationFrame) startFrame(this, () => this.syncPhonePin?.());
   }
 
   // The icon is "on" (the palette's ochre) while a topic is picked.

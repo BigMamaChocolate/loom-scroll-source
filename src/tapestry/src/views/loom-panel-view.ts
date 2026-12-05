@@ -3,6 +3,7 @@
 // Look 2's type, 28 px cards, dot and palette (loom-panel.css); rows and their waiting dots come from
 // plugin.getLoomPanelData.
 const { ItemView } = require('obsidian');
+const { startTimeout } = require('../pieces/owned-timers.ts');
 const { getLoomPanelGroups, getLoomPanelMenu } = require('../../../shuttle/src/view-models/loom-panel-rows.ts');
 const { getWhPaletteVars, getWhPaletteFor } = require('../../../shuttle/src/look/look.ts');
 const { getWhObsidianDark } = require('../settings/settings-helpers.ts');
@@ -95,7 +96,7 @@ class LoomPanelView extends ItemView {
     button.addEventListener('click', () => {
       onRun();
       this.plugin.runPanelCommand(row.id);
-      window.setTimeout(() => this.draw(), AFTER_CLICK_MS);
+      startTimeout(this, () => this.draw(), AFTER_CLICK_MS);
     });
     return button;
   }

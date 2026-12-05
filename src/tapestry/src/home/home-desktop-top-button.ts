@@ -22,7 +22,10 @@ class HomeDesktopTopButton {
     });
     drawTopArrow(this.deskUp);
     this.registerDomEvent(this.deskUp, 'click', () =>
-      scrollToTop(this.contentEl, { isStill: isReducedMotion() || !!this.root.hasClass('wh-l2-still') })
+      scrollToTop(this.contentEl, {
+        isStill: isReducedMotion() || !!this.root.hasClass('wh-l2-still'),
+        owner: this
+      })
     );
   }
 

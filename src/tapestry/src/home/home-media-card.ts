@@ -16,6 +16,7 @@ const { getMediaHeldRatio, getMediaBoxRatio } = require('./home-media-size.ts');
 const { setAct } = require('./home-acts.ts');
 const { getPlayerPlan, getEmbedUrl, makePlayerKeeper, watchOutOfView } = require('./home-youtube-player.ts');
 const { playWithObsidian } = require('./home-youtube-markdown.ts');
+const { startTimeout } = require('../pieces/owned-timers.ts');
 const { getNoteWhen } = require('./home-note-when.ts');
 
 const BOX_RATIO_VAR = '--wh-ph-media-ratio'; // (css: --tp-ph-media-ratio, renamed by the build)
@@ -197,10 +198,14 @@ class WorkHomeMediaCard {
     if (!cardId || this.hidden?.has(cardId)) return;
     this.hidden.add(cardId);
     if (this.mediaDropTimer) return;
-    this.mediaDropTimer = setTimeout(() => {
-      this.mediaDropTimer = undefined;
-      if (this.rest?.isConnected) this.drawFeed();
-    }, 0);
+    this.mediaDropTimer = startTimeout(
+      this,
+      () => {
+        this.mediaDropTimer = undefined;
+        if (this.rest?.isConnected) this.drawFeed();
+      },
+      0
+    );
   }
 
   // The picture is loaded: it keeps the ratio it was drawn at (cropped to it, never the card resized). On the board and

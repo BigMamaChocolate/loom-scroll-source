@@ -773,7 +773,8 @@ body .tp-home.tp-l2-still.tp-ph-on .tp-ph-row {
   background: none;
   box-shadow: none;
   color: var(--tp-l2-cream);
-  font: 24px/1 var(--tp-f-look-body);
+  font: var(--tp-type-post-more-weight) var(--tp-type-post-more-size)/var(--tp-type-post-more-line)
+    var(--tp-f-look-body);
   cursor: pointer;
 }
 .tp-home .tp-page .tp-hero-box.has-text .tp-box-clear,

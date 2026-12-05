@@ -53,4 +53,15 @@ jobs:
             exit 1
           fi
           PUBLIC_REPO="${GITHUB_REPOSITORY%-source}"
-          gh release create "$tag"             --repo "$PUBLIC_REPO"             --title "$tag"             main.js manifest.json styles.css
+          # The notes are the message of the tagged source commit (never GitHub's generated notes: they would list private commits).
+          notes="$RUNNER_TEMP/release-notes.txt"
+          git log -1 --format=%B > "$notes"
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "The tagged commit has an empty message: write a short description of what changed in it, then tag again" >&2
+            exit 1
+          fi
+          gh release create "$tag" \
+            --repo "$PUBLIC_REPO" \
+            --title "$tag" \
+            --notes-file "$notes" \
+            main.js manifest.json styles.css

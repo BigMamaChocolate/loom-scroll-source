@@ -26,6 +26,7 @@ const { getMatchFaults } = require('./home-look-rule-table.ts');
 const { SCREEN_H, SCREENS_APART, getMotifCandidates, getMotifDeals } = require('./home-tides-pattern.ts');
 const { makeRecentMotifs, sortFreshFirst } = require('./home-tides-recent.ts');
 const { getMotifRow } = require('./home-tides-motif.ts');
+const { isEndedByFullWidthCard, isFirstCardIndented } = require('./home-tides-words-lined.ts');
 const { getMediaPartH } = require('./home-media-size.ts');
 const { getKnownMainH } = require('./home-phone-main-card-rules.ts');
 const { getTideBackdrop, getTideThumb, getVideoOffAiry } = require('./home-tides-thumb.ts');
@@ -233,7 +234,22 @@ function getDeals(count: number, cardCount: number, options: TideOptions): (stri
 
 /** A tide as its dealt Motif, or null (no deal, no fit, or a phone tide whose words did not fit: grow 0 is plain
  *  boxes; any other number stretches the rows). */
-function getShaped(batch: TideCard[], motif: string | null, options: TideOptions & { tide: number; avoid: string[] }) {
+/** Whether a Motif row would sit under a full-width margin card with its own first words far in (layout look only):
+ *  their words could not line up, so the next Motif is tried (home-tides-words-lined.ts). */
+function isUnderMargin(row: TideRow, options: TideOptions & { above?: TideRow }): boolean {
+  return (
+    options.layout === 'look' &&
+    !!options.above &&
+    isEndedByFullWidthCard(options.above, options.total) &&
+    isFirstCardIndented(row)
+  );
+}
+
+function getShaped(
+  batch: TideCard[],
+  motif: string | null,
+  options: TideOptions & { tide: number; avoid: string[]; above?: TideRow }
+) {
   const grow = options.grow?.get(options.tide);
   if (!motif || grow === 0) return null;
   const platform = options.layout === 'phone' ? 'phone' : 'desktop',
@@ -262,7 +278,7 @@ function getShaped(batch: TideCard[], motif: string | null, options: TideOptions
       grow,
       pool: options.pool
     });
-    if (row) return row;
+    if (row && !isUnderMargin(row, options)) return row;
   }
   return null;
 }
@@ -281,7 +297,12 @@ function getTideRows(cards: TideCard[], options: TideOptions): { rows: TideRow[]
     const tide = tideAt + 1,
       batch = cards.slice(tideAt * TIDE_SIZE.cards, tide * TIDE_SIZE.cards),
       [first, ...rest] = options.layout === 'look' ? getVideoOffAiry(batch) : batch,
-      shaped = getShaped(batch, deals[tideAt], { ...options, tide, avoid: recent.getAvoid(top) }),
+      shaped = getShaped(batch, deals[tideAt], {
+        ...options,
+        tide,
+        avoid: recent.getAvoid(top),
+        above: rows[rows.length - 1]
+      }),
       rowsBefore = rows.length;
     if (shaped) rows.push(shaped as TideRow);
     else

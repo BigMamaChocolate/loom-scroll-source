@@ -11,6 +11,7 @@ const WH_CLOCK_TICK_MS = 20000;
 const WH_FOCUS_DELAY_MS = 30;
 const { HOME_PARTS } = require('./home-parts.ts');
 const { mixInMethods } = require('./home-mix-methods.ts');
+const { startTimeout } = require('../pieces/owned-timers.ts');
 const { stopRestoreScroll } = require('./home-keep-scroll.ts');
 
 const VIEW_HOME = 'work-assistant-home';
@@ -100,7 +101,7 @@ class WorkHomeView extends ItemView {
     // keyboard would cover the hero, and the focus would scroll the pill to the top)
     // (preventScroll: focusing must never move the page, or Back from a note loses its place)
     if (!this.isPhoneHero()) {
-      window.setTimeout(() => this.input && this.input.focus({ preventScroll: true }), WH_FOCUS_DELAY_MS);
+      startTimeout(this, () => this.input && this.input.focus({ preventScroll: true }), WH_FOCUS_DELAY_MS);
     }
     // the opening (once per app launch, home-opening-view.ts): the page is drawn, so it can be measured
     this.playOpening().catch((error) => console.error('Home: the opening failed', error));

@@ -7,6 +7,7 @@
 import type { HomePhonePartState } from './home-view-state';
 const { isRowLabelRepeated } = require('./home-phone-row-label-rules.ts');
 const { isRowVoid } = require('./home-phone-empty-rules.ts');
+const { startTimeout } = require('../pieces/owned-timers.ts');
 
 const SAME = 'wh-ph-head-same';
 const VOID = 'wh-ph-head-void';
@@ -35,10 +36,14 @@ class HomePhoneRowLabel {
     // (a zero height may only be a moment before the layout settled: look again once, later, so no label stays hidden
     // over a row that has since filled)
     if (hasVoid && !this.phoneRowRecheck && typeof setTimeout === 'function') {
-      this.phoneRowRecheck = setTimeout(() => {
-        this.phoneRowRecheck = null;
-        this.tidyPhoneRowLabels();
-      }, RECHECK_MS);
+      this.phoneRowRecheck = startTimeout(
+        this,
+        () => {
+          this.phoneRowRecheck = null;
+          this.tidyPhoneRowLabels();
+        },
+        RECHECK_MS
+      );
     }
   }
 

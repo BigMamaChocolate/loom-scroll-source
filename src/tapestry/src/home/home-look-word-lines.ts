@@ -110,7 +110,8 @@ class HomeLookWordLines {
   // Recent's headline's baseline (user, 2026-11-24: "Align since you last looked body to the body of the recent
   // cards"). Only the titles meet; the margins the foot drop put on are kept.
   alignSinceTitleWithRecent(parts) {
-    if (this.isLookPhone() || this.feedEl.classList.contains('wh-l2-narrow')) return;
+    // (a feed parked when its tab closes has no feedEl: nothing to place)
+    if (!this.feedEl || this.isLookPhone() || this.feedEl.classList.contains('wh-l2-narrow')) return;
     const pair = (this.lookParts || []).filter((item) => SINCE_PAIR.includes(item.part?.id));
     if (pair.length < SIDE_BY_SIDE_MIN || !pair.some((item) => parts.includes(item))) return;
     const [since, recent] = SINCE_PAIR.map((name) => {

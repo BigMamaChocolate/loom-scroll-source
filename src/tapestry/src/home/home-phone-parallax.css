@@ -14,3 +14,16 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-pic-img, img.tp-p
     will-change: auto;
   }
 }
+
+/* C1: a project cover sits in a row that scrolls sideways, inside the card's rounded clip. A picture promoted to its own
+   layer and moved again on every page scroll there flickers (the layer and the clip disagree for a frame), so the
+   cover's picture keeps the grown size (the look stays) but holds still: no will-change, no drift. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part[data-cover] .tp-pic-img {
+  transform: scale(1.15);
+  will-change: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part[data-cover] .tp-pic-img {
+    transform: none;
+  }
+}

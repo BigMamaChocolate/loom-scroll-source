@@ -8,8 +8,10 @@
 
 import type { HomeTidePartState } from './home-view-state';
 const { holdPicture, hasPictureLoaded } = require('./home-picture-wait.ts');
+const { startTimeout, stopTimeout } = require('../pieces/owned-timers.ts');
 
 type Thumbs = { urlOf: (path: string) => string | undefined; load: (path: string) => Promise<string | null> };
+type Owner = { register: (clear: () => void) => unknown };
 type SourceImg = { isConnected: boolean; setAttribute: (name: string, value: string) => void };
 
 /** True for a picture that is a web link (a Pinterest board's picture), not a vault path. */
@@ -22,10 +24,10 @@ const THUMB_WAIT_MS = 3000;
  * user, 2026-11-11), also one whose small copy is cached (it is lazy and decodes off the main thread, so it still
  * arrives later). One already complete when drawn, or whose url has loaded before (the feed was redrawn and it is in
  * memory), is left alone. */
-function holdUnlessPainted(img: SourceImg, url: string, waitMs?: number) {
+function holdUnlessPainted(img: SourceImg, url: string, wait: { waitMs?: number; owner?: Owner }) {
   const shown = img as unknown as Record<string, unknown>;
   if (hasPictureLoaded(url) || (shown.complete === true && Number(shown.naturalWidth) > 0)) return;
-  holdPicture(img, { waitMs });
+  holdPicture(img, wait);
 }
 
 /** Set the source of `img` (see the file note). The original url is kept on the img (data-pic-url) for a fallback. */
@@ -36,41 +38,46 @@ function applyPictureSource(
     url,
     thumbs,
     waitMs = THUMB_WAIT_MS,
-    loadMs
-  }: { path: string; url: string; thumbs?: Thumbs | null; waitMs?: number; loadMs?: number }
+    loadMs,
+    owner
+  }: { path: string; url: string; thumbs?: Thumbs | null; waitMs?: number; loadMs?: number; owner?: Owner }
 ) {
   img.setAttribute('loading', 'lazy');
   img.setAttribute('decoding', 'async');
   img.setAttribute('data-pic-url', url);
   if (!thumbs) {
     // (a picture from the internet holds a still block until it arrives: home-picture-wait.ts)
-    if (isRemotePicture(path)) holdPicture(img, { waitMs: loadMs });
+    if (isRemotePicture(path)) holdPicture(img, { waitMs: loadMs, owner });
     img.setAttribute('src', url);
-    if (!isRemotePicture(path)) holdUnlessPainted(img, url, loadMs);
+    if (!isRemotePicture(path)) holdUnlessPainted(img, url, { waitMs: loadMs, owner });
     return;
   }
   const cached = thumbs.urlOf(path);
   if (cached) {
     img.setAttribute('src', cached);
-    holdUnlessPainted(img, cached, loadMs);
+    holdUnlessPainted(img, cached, { waitMs: loadMs, owner });
     return;
   }
-  holdPicture(img, { waitMs: loadMs });
+  holdPicture(img, { waitMs: loadMs, owner });
   // (once the wait runs out the original is on the card; a copy made after that is left for the next open, because
   // swapping it in would blank the frame while the copy loads: the picture, an empty block, the picture again)
   let isOriginalShown = false;
-  const waiting = setTimeout(() => {
-    isOriginalShown = true;
-    if (img.isConnected) img.setAttribute('src', url);
-  }, waitMs);
+  const waiting = startTimeout(
+    owner,
+    () => {
+      isOriginalShown = true;
+      if (img.isConnected) img.setAttribute('src', url);
+    },
+    waitMs
+  );
   thumbs
     .load(path)
     .then((made) => {
-      clearTimeout(waiting);
+      stopTimeout(owner, waiting);
       if (img.isConnected && !isOriginalShown) img.setAttribute('src', made || url);
     })
     .catch(() => {
-      clearTimeout(waiting);
+      stopTimeout(owner, waiting);
       if (img.isConnected) img.setAttribute('src', url);
     });
 }
@@ -84,7 +91,7 @@ class HomePictureSource {
     // (a board picture is a link, not a vault file: it loads straight from its address, no small copy is made)
     const thumbs =
       !isRemotePicture(path) && typeof this.plugin.pictureThumbs === 'function' ? this.plugin.pictureThumbs() : null;
-    applyPictureSource(img, { path, url, thumbs });
+    applyPictureSource(img, { path, url, thumbs, owner: this as unknown as Owner });
   }
 }
 

@@ -445,3 +445,10 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot.is-review.is-listing .tp-
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.is-review .tp-actions button.tp-btn.tp-row-more {
   margin-left: 0;
 }
+
+/* the Recent links start on the left, short or long (laws.md: a phone card is never centred): Obsidian's button
+   centres what is inside it, so a one-line title sat in the middle while a wrapped one filled the width */
+.tp-home.tp-look.tp-ph-on .tp-l2-feed [data-recent] button.tp-l2-link {
+  justify-content: flex-start;
+  text-align: left;
+}

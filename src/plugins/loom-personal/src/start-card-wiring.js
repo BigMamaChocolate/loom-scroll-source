@@ -5,7 +5,8 @@
 //   makeStartCard(parts)    the card's hands: getCard(), press(), leave(), showAgain() (parts: plain functions)
 //   startStartCard(plugin)  sets plugin.startCard (Home reads it) and adds the command
 // press() leaves the card for good and makes the example note when it is missing; it returns the note's path for
-// Home to open. leave() is the same without the note (the person used the box). Neither checks anything else.
+// Home to open (null when the note could not be made: the card has left all the same). leave() is the same without
+// the note (the person used the box). The card is redrawn gone first, then saved. Neither checks anything else.
 // Tested in Node: test/start-card-wiring.test.js.
 const { getStepAfter } = require('../../../bolts/src/first-run/first-run-step.ts');
 const { getStartCard } = require('../../../shuttle/src/home/start-card-model.ts');
@@ -19,8 +20,8 @@ function makeStartCard(parts) {
   const getCard = () => getStartCard(settings.firstRun);
   const setStep = async (step) => {
     settings.firstRun = step;
+    redraw(); // (before the save: a slow or failed save must not leave the card on the screen)
     await save();
-    redraw();
   };
   const leave = async () => {
     if (!getCard()) return;
@@ -32,7 +33,13 @@ function makeStartCard(parts) {
     /** @returns {Promise<string | null>} the example note's path, or null when the card was not showing */
     async press() {
       if (!getCard()) return null;
-      const path = await makeNote();
+      let path = null;
+      try {
+        path = await makeNote();
+      } catch (error) {
+        // (the card still ends: a note that cannot be made, e.g. its name is taken, must not keep it up forever)
+        console.error('Loom: the start card note was not made', error);
+      }
       await leave();
       return path;
     },

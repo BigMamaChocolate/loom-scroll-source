@@ -84,12 +84,13 @@ function getTextParts(text: string, writtenDay: string): TextPart[] {
 function getStampParts(stamp: any, keepReason: string | null): StampPart[] {
   if (!stamp) return [];
   const { sentOn, filedTo, ...unsent } = stamp;
-  const plain = getVisibleStamp(unsent);
-  const withKept = getVisibleStamp(unsent, { keepReason });
+  // (the page shows the time alone: what I was doing stays saved in the stamp, hidden)
+  const plain = getVisibleStamp(unsent, { timeOnly: true });
+  const withKept = getVisibleStamp(unsent, { keepReason, timeOnly: true });
   const kept = withKept.length > plain.length ? withKept.slice(plain.length + STAMP_SEPARATOR.length) : '';
   // ("sent to the inbox" or "filed under <project>": the closing words of a thought that has gone somewhere)
   const sent =
-    sentOn || filedTo ? getVisibleStamp(stamp).slice(getVisibleStamp(unsent).length + STAMP_SEPARATOR.length) : '';
+    sentOn || filedTo ? getVisibleStamp(stamp, { timeOnly: true }).slice(plain.length + STAMP_SEPARATOR.length) : '';
   const parts: StampPart[] = [{ text: plain, isKept: false }];
   if (kept) parts.push({ text: kept, isKept: true });
   if (sent) parts.push({ text: sent, isKept: false });
@@ -129,12 +130,26 @@ function makeGetReason(days: any[]): (thought: any) => string | null {
     });
 }
 
+/** @returns who a thought is for the "just ticked" list: the time it was written and its words (a thought waiting on
+ * the phone has no place yet: its capture file) */
+function getTickKey(thought: { place?: Place | null; capture?: { path: string } | null }): string {
+  if (thought.place) return `${thought.place.identity.written || ''}|${thought.place.identity.words}`;
+  return thought.capture ? `capture|${thought.capture.path}` : '';
+}
+
+/** @returns true when a ticked Todo has left the page (one ticked a moment ago, in justTicked, stays so a mis-tap can
+ * be undone) */
+function hasLeft(thought: { isTodo: boolean; isDone: boolean; place?: any; capture?: any }, justTicked: Set<string>) {
+  return thought.isTodo && thought.isDone && !justTicked.has(getTickKey(thought));
+}
+
 /**
  * @param page the page readPage gives (days, each with items; the thoughts have text, stamp and points)
  * @param today the local day, 'YYYY-MM-DD'
- * @returns the open days and the month folds, ready to draw
+ * @param justTicked the keys (getTickKey) of the Todos ticked a moment ago: these stay shown, ticked
+ * @returns the open days and the month folds, ready to draw (a ticked Todo is left out, with its sub-bullets)
  */
-function getScratchPageView(page: any, today: string): PageView {
+function getScratchPageView(page: any, today: string, justTicked: Set<string> = new Set()): PageView {
   const days = page.days || [];
   const places = getPlaces(days);
   const getReason = makeGetReason(days);
@@ -160,7 +175,7 @@ function getScratchPageView(page: any, today: string): PageView {
     };
   };
   const getDayView = (date: string, thoughts: any[]): DayView => {
-    const views = thoughts.map((thought) => getThoughtView(thought, date));
+    const views = thoughts.map((thought) => getThoughtView(thought, date)).filter((view) => !hasLeft(view, justTicked));
     const isFaded = views.length > 0 && views.every((view) => view.isFaded);
     return {
       heading: getDayHeading(date, today),
@@ -171,7 +186,12 @@ function getScratchPageView(page: any, today: string): PageView {
   };
 
   const grouped = groupDays(days, today, (thought: any) => getReason(thought) !== null);
-  const open = grouped.open.map((day: any) => getDayView(day.date, day.thoughts));
+  // (a past day whose thoughts all left has no heading; Today always shows)
+  const hasThoughts = (day: any) => day.thoughts.length > 0;
+  const open = grouped.open
+    .map((day: any) => ({ had: hasThoughts(day), view: getDayView(day.date, day.thoughts), date: day.date }))
+    .filter((day: any) => day.date === today || !day.had || day.view.thoughts.length > 0)
+    .map((day: any) => day.view);
   if (!grouped.open.some((day: any) => day.date === today)) open.unshift(getDayView(today, []));
   const folds = grouped.folds.map((fold: any) => {
     const byDay: DayView[] = [];
@@ -181,11 +201,13 @@ function getScratchPageView(page: any, today: string): PageView {
         dates.push(each.date);
         byDay.push({ heading: getDayHeading(each.date, today), isFaded: false, fade: 0, thoughts: [] });
       }
-      byDay[byDay.length - 1].thoughts.push(getThoughtView(each.thought, each.date));
+      const view = getThoughtView(each.thought, each.date);
+      if (!hasLeft(view, justTicked)) byDay[byDay.length - 1].thoughts.push(view);
     }
-    return { label: fold.label, days: byDay };
+    return { label: fold.label, days: byDay.filter((day) => day.thoughts.length > 0) };
   });
-  return { days: open, folds };
+  return { days: open, folds: folds.filter((fold) => fold.days.length > 0) };
 }
 
-if (typeof module !== 'undefined') module.exports = { getScratchPageView, getPlaces, makeGetReason };
+if (typeof module !== 'undefined')
+  module.exports = { getScratchPageView, getPlaces, makeGetReason, getTickKey, hasLeft };

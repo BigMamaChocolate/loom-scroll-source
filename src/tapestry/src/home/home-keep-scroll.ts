@@ -4,6 +4,7 @@
 
 import type { HomeTidePartState } from './home-view-state';
 const { getFeedAnchor, getAnchorShift } = require('./home-keep-anchor.ts');
+const { startTimeout, startFrame } = require('../pieces/owned-timers.ts');
 
 /** Frames to keep trying while the page is still too short (pictures and tides still growing it). */
 const KEEP_SCROLL_TRIES = 60;
@@ -61,7 +62,7 @@ class HomeKeepScroll {
     this.keptTop = top;
     const element = this.contentEl,
       runNextFrame = (step) =>
-        typeof requestAnimationFrame === 'function' ? requestAnimationFrame(step) : setTimeout(step, FRAME_MS);
+        typeof requestAnimationFrame === 'function' ? startFrame(this, step) : startTimeout(this, step, FRAME_MS);
     const anchor = this.wantAnchor;
     this.wantAnchor = undefined;
     stopRestoreScroll(this); // (a restore still looping for this page is replaced, not run beside this one)

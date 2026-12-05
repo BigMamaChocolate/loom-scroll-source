@@ -47,7 +47,11 @@ class WorkHomeLookPhone {
     // (under a picked topic today's rows are not drawn at all: home-tag-filter-view.ts)
     // (a card with a button is never hidden; one with none is, even the AI-Off "Needs a #tag tag" card: phone law)
     const hasAction = (label: string) => !!(this.hasEmptyButton ?? this.hasEmptyAction)?.call(this, label);
-    for (const entry of getLookPhone(this.tagTodayRows ? this.tagTodayRows(rows) : rows, hasAction)) {
+    for (const entry of getLookPhone(
+      this.tagTodayRows ? this.tagTodayRows(rows) : rows,
+      hasAction,
+      (this as unknown as { lookData?: { quiet?: string[] } }).lookData?.quiet ?? [] // (the build's held seats)
+    )) {
       if (entry.kind === 'now' || entry.kind === 'life') {
         open(entry.kind);
         makeStage();

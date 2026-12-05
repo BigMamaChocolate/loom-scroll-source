@@ -16,6 +16,7 @@ const {
   markOpeningPlayed
 } = require('./home-opening.ts');
 const { measureWordmark } = require('./home-opening-measure.ts');
+const { startTimeout } = require('../pieces/owned-timers.ts');
 
 /** The opening waits at most this long (ms) for the fonts, so LOOM is drawn in the display face. */
 const FONT_WAIT_MS = 800;
@@ -68,7 +69,7 @@ class HomeOpening {
     for (let waited = 0; waited < SHOWN_WAIT_MS; waited += SHOWN_POLL_MS) {
       const isShown = this.contentEl && this.contentEl.offsetWidth > 0 && !(document.hidden === true);
       if (isShown || token !== this.openingToken) return;
-      await new Promise((done) => setTimeout(done, SHOWN_POLL_MS));
+      await new Promise((done) => startTimeout(this, () => done(undefined), SHOWN_POLL_MS));
     }
   }
 
@@ -78,7 +79,7 @@ class HomeOpening {
       measured = this.measureFor(kind),
       cards = isPhone ? this.markCascade() : 0;
     this.setOpeningVars(this.root, { ...measured, '--wh-wm-play': 'running' });
-    this.openingTimer = setTimeout(() => this.endOpening(), getOpeningEndMs(kind, cards, isPhone));
+    this.openingTimer = startTimeout(this, () => this.endOpening(), getOpeningEndMs(kind, cards, isPhone));
   }
 
   /** Takes the opening off the page: the class, the variables, the cascade marks, the timer. Safe to call anytime. */
@@ -123,7 +124,7 @@ class HomeOpening {
     if (typeof document === 'undefined' || !document.fonts || !this.greetEl) return Promise.resolve();
     const face = getComputedStyle(this.greetEl).font,
       loaded = document.fonts.load(face, 'GOODgood').then(() => document.fonts.ready);
-    return Promise.race([loaded, new Promise((done) => setTimeout(done, FONT_WAIT_MS))]);
+    return Promise.race([loaded, new Promise((done) => startTimeout(this, () => done(undefined), FONT_WAIT_MS))]);
   }
 
   /** @returns the measured css variables for an opening: in place with the slot widths, else none */

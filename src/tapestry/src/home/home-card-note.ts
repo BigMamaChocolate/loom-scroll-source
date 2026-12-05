@@ -12,6 +12,7 @@ import type { HomeCardPartState } from './home-view-state';
 const { Notice } = require('obsidian');
 const { setAct } = require('./home-acts.ts');
 const { getNoteScrollDelta } = require('./home-note-scroll-delta.ts');
+const { startTimeout, stopTimeout } = require('../pieces/owned-timers.ts');
 
 const NOTE_TITLE = 'Note'; // (the command's title and the undo line: a data string, not the button's label)
 const NOTE_LABEL = 'Add thought';
@@ -84,13 +85,13 @@ class WorkHomeCardNote {
         this.contentEl.scrollBy({ top: delta, behavior: this.isPhoneStill && this.isPhoneStill() ? 'auto' : 'smooth' });
     };
     const cancel = () => {
-      clearTimeout(timer);
+      stopTimeout(this, timer);
       view?.removeEventListener?.('resize', run);
       if (this.noteLift && this.noteLift.cancel === cancel) this.noteLift = null;
     };
     this.noteLift = { cancel };
     view?.addEventListener?.('resize', run);
-    timer = setTimeout(run, NOTE_KEYBOARD_WAIT_MS) as unknown as number;
+    timer = startTimeout(this, run, NOTE_KEYBOARD_WAIT_MS);
   }
 
   cancelNoteLift() {
@@ -116,7 +117,7 @@ class WorkHomeCardNote {
   actNoteBlur(args: { card: any }, _event: unknown, field: any) {
     if (sentFields.has(field)) return;
     if (field.value.trim()) this.sendNoteField(args.card, field);
-    else setTimeout(() => this.closeNoteField(field), CLOSE_DELAY_MS);
+    else startTimeout(this, () => this.closeNoteField(field), CLOSE_DELAY_MS);
   }
 
   // The field is done with: it goes, and its words are no draft any more (so its own blur saves nothing).

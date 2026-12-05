@@ -85,12 +85,12 @@ function getProjectName(path) {
 }
 
 /** @param {Stamp|null|undefined} stamp
- * @param {{ keepReason?: KeepReason|null, cameBack?: boolean }} [options] keepReason from keep-rules; cameBack is
- * true when the edit came on a later day
+ * @param {{ keepReason?: KeepReason|null, cameBack?: boolean, timeOnly?: boolean }} [options] keepReason from
+ * keep-rules; cameBack is true when the edit came on a later day; timeOnly leaves the context phrase out
  * @returns {string} the one visible stamp line, '' when there is no stamp */
 function getVisibleStamp(stamp, options = {}) {
   if (!stamp) return '';
-  const parts = [formatTime(stamp.written || ''), pickContextPhrase(stamp.context)];
+  const parts = [formatTime(stamp.written || ''), options.timeOnly ? '' : pickContextPhrase(stamp.context)];
   const reason = options.keepReason;
   if (reason)
     parts.push(reason === 'edited' && options.cameBack ? 'kept, you came back and added to it' : KEPT_WORDS[reason]);

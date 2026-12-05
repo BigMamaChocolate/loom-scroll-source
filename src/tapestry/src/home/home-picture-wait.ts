@@ -6,9 +6,15 @@
 // pool, a card's own picture falls back: home-art-retry.ts, home-look-acts.ts). The wait counts from the moment the
 // picture is on screen (a lazy picture far down the page has not started loading, so it is not slow), and starts again
 // after an error (a fallback that is itself slow is judged the same way), at most MAX_ROUNDS times.
-// holdPicture(img, { waitMs }) and releasePicture(img); markPictureLoaded / hasPictureLoaded remember which urls have
-// loaded (a redraw paints those from memory, so they are not held). The mark only gives a flat fill; the fade is css.
+// holdPicture(img, { waitMs, owner }) and releasePicture(img); markPictureLoaded / hasPictureLoaded remember which urls
+// have loaded (a redraw paints those from memory, so they are not held). The mark only gives a flat fill; the fade
+// is css.
 // Tested in Node: tapestry/test/home/home-picture-wait.test.js, home-picture-wait-fallback.test.js.
+
+const { startTimeout, stopTimeout } = require('../pieces/owned-timers.ts');
+
+/** The view the wait stops with (its close ends the wait; none: a plain timer). */
+type Owner = { register: (clear: () => void) => unknown };
 
 /** The attribute css reads to show the block. */
 const LOADING_ATTR = 'data-pic-loading';
@@ -35,39 +41,46 @@ const canWatchView = (img: WaitImg): boolean =>
   typeof IntersectionObserver === 'function' && typeof Element !== 'undefined' && img instanceof Element;
 
 const timers = new WeakMap<object, ReturnType<typeof setTimeout>>();
+const owners = new WeakMap<object, Owner | undefined>(); // (whose timer each wait is, so stopping it tells that owner)
 const watchers = new WeakMap<object, IntersectionObserver>();
 
 /** Stop the wait and the watch for the picture's turn on screen. */
 function stopWaiting(img: WaitImg) {
-  clearTimeout(timers.get(img));
+  stopTimeout(owners.get(img), timers.get(img));
   timers.delete(img);
+  owners.delete(img);
   watchers.get(img)?.disconnect();
   watchers.delete(img);
 }
 
 /** The wait itself: after waitMs the picture gets the error a failed load gets, and the wait goes on. */
-function startWait(img: WaitImg, waitMs: number, round: number) {
-  const timer = setTimeout(() => {
-    timers.delete(img);
-    if (!isOnPage(img)) return;
-    img.dispatchEvent?.(new Event('error'));
-    if (round < MAX_ROUNDS && isOnPage(img)) startWait(img, waitMs, round + 1);
-  }, waitMs);
+function startWait(img: WaitImg, { waitMs, round, owner }: { waitMs: number; round: number; owner?: Owner }) {
+  const timer = startTimeout(
+    owner,
+    () => {
+      timers.delete(img);
+      if (!isOnPage(img)) return;
+      img.dispatchEvent?.(new Event('error'));
+      if (round < MAX_ROUNDS && isOnPage(img)) startWait(img, { waitMs, round: round + 1, owner });
+    },
+    waitMs
+  );
   (timer as { unref?: () => void }).unref?.(); // (a Node test must not wait for it)
   timers.set(img, timer);
+  owners.set(img, owner);
 }
 
 /** Mark `img` as loading and start the wait (see the file note). */
-function holdPicture(img: WaitImg, { waitMs = PICTURE_WAIT_MS }: { waitMs?: number } = {}) {
+function holdPicture(img: WaitImg, { waitMs = PICTURE_WAIT_MS, owner }: { waitMs?: number; owner?: Owner } = {}) {
   img.setAttribute(LOADING_ATTR, 'true');
   stopWaiting(img);
   if (typeof img.dispatchEvent !== 'function') return;
-  if (!canWatchView(img)) return startWait(img, waitMs, 1);
+  if (!canWatchView(img)) return startWait(img, { waitMs, round: 1, owner });
   const watcher = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     watcher.disconnect();
     watchers.delete(img);
-    startWait(img, waitMs, 1);
+    startWait(img, { waitMs, round: 1, owner });
   });
   watcher.observe(img as unknown as Element);
   watchers.set(img, watcher);

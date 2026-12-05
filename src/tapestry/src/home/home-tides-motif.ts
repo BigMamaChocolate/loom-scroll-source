@@ -23,6 +23,7 @@ const {
   isPlainSizeOk
 } = require('./home-phone-motif-assign.ts');
 const { getTagLean } = require('../../../shuttle/src/home/tag-lean.ts');
+const { getLinedSeating, isSetInPart } = require('./home-tides-words-lined.ts');
 const { MAX_FULL_ART } = require('./home-tides-art-slots.ts');
 const { canWearArt, getCardKind, getPartShape, getSeating, getTileArt } = require('./home-card-language.ts');
 import type { Part } from '../types/look-pack';
@@ -58,6 +59,14 @@ const PLAIN_TONE = 's2';
 const TILE_TONE = 'tonal';
 const SYMBOLS = ['sunburst', 'halo', 'rosette', 'compass', 'gate', 'venn'];
 const ID_PREFIX = 'motif-';
+/** The gate is 196 px tall and a symbol keeps 20 px from its tile's edge (numbers.md), so it needs a tile 236 tall. */
+const GATE_MIN_HEIGHT = 236;
+
+/** The symbol of the tile at `index` (the six in turn); a tile too short for the gate (a circle) takes the next one. */
+function getTileSymbol(index: number, height: number): string {
+  const symbol = SYMBOLS[index % SYMBOLS.length];
+  return symbol === 'gate' && height < GATE_MIN_HEIGHT ? SYMBOLS[(index + 1) % SYMBOLS.length] : symbol;
+}
 
 /** The card parts in the order cards fill them: by kind, then top to bottom, left to right. */
 function orderCardParts(parts: any[]): any[] {
@@ -128,7 +137,12 @@ function getTilePart(
   look: { index: number; picture?: string }
 ): MotifTidePart {
   const shape = part.isCircle ? {} : { radius: '0', motif: { path: part.path, holes: part.holes } },
-    tile = { ...common, source: { kind: 'tile' as const }, tileSymbol: SYMBOLS[look.index % SYMBOLS.length], ...shape };
+    tile = {
+      ...common,
+      source: { kind: 'tile' as const },
+      tileSymbol: getTileSymbol(look.index, common.rect.h),
+      ...shape
+    };
   // (a part with a picture keeps its symbol: the css hides it while the picture shows, and it is what is left when the
   // between-rows pass takes the picture away because it shows again within three screens)
   if (!look.picture) return { ...tile, tone: TILE_TONE };
@@ -180,14 +194,27 @@ function getHolds(cards: TideCard[], order: any[], setting: Setting): Map<any, H
   if (!cards.some((card) => getTideThumb(card))) {
     // (no liked video: the card language seats them, art cards in tall parts first, words in the text box, media in a
     // part that is not wide: home-card-language.ts)
-    const atPart = getSeating(
-      order.map((part) => ({
+    const seats = order.map((part) => ({
         shape: getPartShape(part.rect),
         isTextBox: part.name === TEXT_BOX,
         w: typeof part.rect.w === 'number' ? part.rect.w : undefined
       })),
-      cards.map((card) => ({ kind: getCardKind(getKindFacts(card)), hasArt: !!getTideBackdrop(card) }))
-    );
+      facts = cards.map((card) => ({ kind: getCardKind(getKindFacts(card)), hasArt: !!getTideBackdrop(card) })),
+      // (words that start far in from a straight side: a part set in so goes to a card whose words stand mid-card, else
+      // it is left to its tile; no seating, and the Motif is not this tide's: home-tides-words-lined.ts)
+      atPart = getLinedSeating(
+        order.map((part) => ({ isSetIn: isSetInPart(part) })),
+        cards.length,
+        {
+          seat: (kept) =>
+            getSeating(
+              kept.map((slot) => seats[slot]),
+              facts
+            ),
+          isMid: (card) => facts[card].kind === 'words'
+        }
+      );
+    if (!atPart) return null;
     return new Map(order.flatMap((part, slot) => (atPart[slot] >= 0 ? [[part, { card: cards[atPart[slot]] }]] : [])));
   }
   const slots = order.map((part) => ({
@@ -450,4 +477,5 @@ function getMotifRow(cards: TideCard[], options: MotifOptions): MotifRow | null 
 const getPartMotif = (part: { group?: string }): string =>
   part.group && part.group.startsWith('motif:') ? part.group.slice('motif:'.length) : '';
 
-if (typeof module !== 'undefined') module.exports = { ID_PREFIX, getMotifRow, getPartMotif, pickTilePictures };
+if (typeof module !== 'undefined')
+  module.exports = { ID_PREFIX, getMotifRow, getPartMotif, getTileSymbol, pickTilePictures };

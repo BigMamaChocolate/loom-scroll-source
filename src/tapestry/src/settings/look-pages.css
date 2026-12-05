@@ -34,6 +34,13 @@
   background: var(--tp-panel);
   box-shadow: none;
 }
+/* a tap leaves focus on the tile; only a keyboard focus (focus-visible) may show a ring, so a tap never looks like a second mark */
+.tp-set button.tp-pg-tile:focus:not(:focus-visible),
+.tp-set button.tp-pg-tile:active {
+  background: var(--tp-panel);
+  box-shadow: none;
+  outline: none;
+}
 .tp-set button.tp-pg-tile.is-on {
   border-color: var(--tp-text);
 }

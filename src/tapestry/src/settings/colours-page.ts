@@ -17,6 +17,7 @@ const { getWhWithAccent } = require('../../../shuttle/src/look/look-colour.ts');
 const { drawHint, drawBox, drawLineRow, drawFieldRow, drawButtons } = require('./page-controls.ts');
 const { getHomeSide } = require('./home-picture.ts');
 const { getHomeCards, getColoursCaption } = require('./picture-sample-cards.ts');
+const { getWhObsidianDark } = require('./settings-helpers.ts');
 const { getCardRows } = require('./card-rows.ts');
 
 const FOLLOW_LABEL = "Follow Obsidian's light and dark";
@@ -44,6 +45,12 @@ function getColoursPicture(settings: any) {
   return { palette, isLight, caption: getColoursCaption({ isLight, name: palette.name }) };
 }
 
+/** @returns 'dark' or 'light': the one family Home wears now, decided as Home does (follow is on unless it is false) */
+function getMarkedFamily(settings: any, isObsidianDark: boolean): string {
+  const isLight = settings.follow !== false ? !isObsidianDark : settings.base === 'light';
+  return isLight ? 'light' : 'dark';
+}
+
 // the sheet is ink, surface, sand, teal, rust; the tile shows surface, ink, teal, rust, sand, as the mock
 const INK = 0;
 const SURFACE = 1;
@@ -56,11 +63,15 @@ function getSwatchColours(sheet: string[]): string[] {
 }
 
 /** One palette family's tiles: a swatch of its colours and its name; a click picks it and that mode. */
-function drawTiles(tab: any, body: any, group: { list: any[]; current: string; key: string; defId: string }): void {
-  const { list, current, key, defId } = group;
+function drawTiles(
+  tab: any,
+  body: any,
+  group: { list: any[]; current: string; key: string; defId: string; isMarked: boolean }
+): void {
+  const { list, current, key, defId, isMarked } = group;
   const grid = body.createDiv({ cls: 'wh-pg-tiles', attr: { role: 'group', 'aria-label': key + ' palette' } });
   for (const entry of list) {
-    const isCurrent = entry.id === current;
+    const isCurrent = isMarked && entry.id === current;
     const tile = grid.createEl('button', {
       cls: 'wh-pg-tile' + (isCurrent ? ' is-on' : ''),
       attr: {
@@ -77,8 +88,9 @@ function drawTiles(tab: any, body: any, group: { list: any[]; current: string; k
   }
 }
 
-function drawColours(tab: any, body: any): void {
+function drawColours(tab: any, body: any, getDark: () => boolean): void {
   const settings = tab.plugin.settings;
+  const marked = getMarkedFamily(settings, getDark());
   drawHint(body, getColoursHint(settings));
   const follow = drawLineRow(drawBox(body), FOLLOW_LABEL);
   tab.switchBtn(follow, {
@@ -88,9 +100,21 @@ function drawColours(tab: any, body: any): void {
     onClick: () => tab.save({ follow: !settings.follow })
   });
   body.createDiv({ cls: 'wh-pg-label', text: 'Dark palette' });
-  drawTiles(tab, body, { list: WH_DARK, current: settings.dark, key: 'dark', defId: WH_DEFAULT_DARK });
+  drawTiles(tab, body, {
+    list: WH_DARK,
+    current: settings.dark,
+    key: 'dark',
+    defId: WH_DEFAULT_DARK,
+    isMarked: marked === 'dark'
+  });
   body.createDiv({ cls: 'wh-pg-label', text: 'Light palette' });
-  drawTiles(tab, body, { list: WH_LIGHT, current: settings.light, key: 'light', defId: WH_DEFAULT_LIGHT });
+  drawTiles(tab, body, {
+    list: WH_LIGHT,
+    current: settings.light,
+    key: 'light',
+    defId: WH_DEFAULT_LIGHT,
+    isMarked: marked === 'light'
+  });
   drawAccent(tab, body);
 }
 
@@ -112,13 +136,13 @@ function drawAccent(tab: any, body: any): void {
 }
 
 /** @returns the Colours page */
-function getColoursPage(tab: any, values: any) {
+function getColoursPage(tab: any, values: any, getDark: () => boolean = getWhObsidianDark) {
   const getPicture = () => getColoursPicture(tab.plugin.settings);
   return {
     id: 'colours',
     title: 'Colours',
     getValue: () => values.colours,
-    draw: (body) => drawColours(tab, body),
+    draw: (body) => drawColours(tab, body, getDark),
     drawSide: getHomeSide(tab, {
       getPalette: () => getPicture().palette,
       getIsLight: () => getPicture().isLight,
@@ -128,4 +152,4 @@ function getColoursPage(tab: any, values: any) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { getColoursPage, getColoursPicture };
+if (typeof module !== 'undefined') module.exports = { getColoursPage, getColoursPicture, getMarkedFamily };

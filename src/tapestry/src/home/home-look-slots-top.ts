@@ -94,6 +94,9 @@ const nextCluster: Group = {
           id: 'sync',
           fill: 'picture',
           from: 1,
+          // (a vault with no picture to spare leaves this seat a tile: with no motif it is a blank tile, the board
+          // layout fails its P7 check and the row falls back to plain boxes that drop Next event, Now and the rest)
+          tileSymbol: 'halo',
           keep: ['r'],
           with: (_slot, total) => ({ quoteRise: getQuoteRise(total) })
         }

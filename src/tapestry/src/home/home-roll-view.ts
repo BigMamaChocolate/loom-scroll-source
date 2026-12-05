@@ -7,33 +7,44 @@
 // shifts sideways. What rolls is decided by home-roll-plan.ts.
 // Tested in Node: tapestry/test/home/home-roll-view.test.js.
 const { getClockRolls, getLineRoll } = require('./home-roll-plan.ts');
+const { startTimeout } = require('../pieces/owned-timers.ts');
 
 /** How long `is-rolling` stays on: the longest roll (the greeting's 450 ms) plus a margin. */
 const ROLL_CLEAR_MS = 600;
 
-/** Marks `piece` as rolling from `from` to `next`; the mark comes off when the roll is over. */
-function startRoll(piece: any, from: string, next: string): void {
-  piece.setAttr('data-from', from);
-  piece.setAttr('data-to', next);
+/** Marks `piece` as rolling from `change.from` to `change.next`; the mark comes off when the roll is over (or the
+ * owner closes). */
+function startRoll(piece: any, change: { from: string; next: string }, owner?: object): void {
+  piece.setAttr('data-from', change.from);
+  piece.setAttr('data-to', change.next);
   piece.addClass('is-rolling');
-  setTimeout(() => piece.removeClass('is-rolling'), ROLL_CLEAR_MS);
+  startTimeout(owner as any, () => piece.removeClass('is-rolling'), ROLL_CLEAR_MS);
 }
 
-/** Draws the clock as one cell per character in `holder`. `before` is the text drawn last (null: the first draw, or
- * motion is still), and only the cells that changed roll. */
-function drawClockCells(holder: any, text: string, before: string | null): void {
-  const rolls = new Map<number, string>(getClockRolls(before, text).map((roll: any) => [roll.index, roll.from]));
-  holder.empty();
-  Array.from(text).forEach((char, index) => {
-    const cell = holder.createSpan({ cls: char === ':' ? 'wh-ck-cell wh-ck-colon' : 'wh-ck-cell', text: char });
-    if (rolls.has(index)) startRoll(cell, rolls.get(index), char);
-  });
+/**
+ * The two draws of the clock and the lines, for a view: a roll's mark comes off by a timer that stops when the
+ * `owner` view closes (none: a plain timer). `drawClockCells` draws the clock as one cell per character in
+ * `holder`; `before` is the text drawn last (null: the first draw, or motion is still), and only the cells that
+ * changed roll. `rollLine` sets the line's text and, when it was something else before (`before` is null on the first
+ * draw), rolls it.
+ */
+function makeRoller(owner?: object) {
+  return {
+    drawClockCells(holder: any, text: string, before: string | null): void {
+      const rolls = new Map<number, string>(getClockRolls(before, text).map((roll: any) => [roll.index, roll.from]));
+      holder.empty();
+      Array.from(text).forEach((char, index) => {
+        const cell = holder.createSpan({ cls: char === ':' ? 'wh-ck-cell wh-ck-colon' : 'wh-ck-cell', text: char });
+        if (rolls.has(index)) startRoll(cell, { from: rolls.get(index), next: char }, owner);
+      });
+    },
+    rollLine(line: any, text: string, before: string | null): void {
+      line.setText(text);
+      if (getLineRoll(before, text)) startRoll(line, { from: before, next: text }, owner);
+    }
+  };
 }
 
-/** Sets the line's text and, when it was something else before (`before` is null on the first draw), rolls it. */
-function rollLine(line: any, text: string, before: string | null): void {
-  line.setText(text);
-  if (getLineRoll(before, text)) startRoll(line, before, text);
-}
+const { drawClockCells, rollLine } = makeRoller();
 
-if (typeof module !== 'undefined') module.exports = { drawClockCells, rollLine, ROLL_CLEAR_MS };
+if (typeof module !== 'undefined') module.exports = { drawClockCells, rollLine, makeRoller, ROLL_CLEAR_MS };
