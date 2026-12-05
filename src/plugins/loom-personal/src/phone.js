@@ -40,49 +40,8 @@ function getPhoneOllama(real, isPhone) {
   };
 }
 
-// Tucker's hub door: needs Node fs and path and the saved hub folder; null otherwise (the vault Inbox takes
-// it).
-function getHubDoorOf(app, deps) {
-  const nodeFs = deps.optional('fs'),
-    path = deps.optional('path');
-  if (!nodeFs || !path) return null;
-  const dir = deps.hubFolder(app);
-  let hub = null;
-  try {
-    if (dir && nodeFs.existsSync(dir)) hub = deps.createSendingHub(dir, { fs: nodeFs, path, who: 'obsidian' });
-  } catch (error) {
-    hub = null;
-  }
-  if (!hub) return null;
-  return {
-    add: (text) => hub.addCapture(text, 'obsidian'),
-    remove: (name) => {
-      const file = path.join(dir, 'inbox', path.basename(name));
-      if (!nodeFs.existsSync(file)) return false;
-      nodeFs.unlinkSync(file);
-      return true;
-    }
-  };
-}
-
-// Dealer's deck over the hub folder; null when Node or the folder is not there. On a phone (deps.isMobile, also an
-// emulated one, where the desktop app is still underneath) Node is not asked for at all: Obsidian logs every NodeJS
-// package a plugin asks for as an error, even inside try / catch.
-function getDealerDeckOf(app, deps) {
-  if (deps.isMobile) return null;
-  const nodeFs = deps.optional('fs'),
-    path = deps.optional('path');
-  if (!nodeFs || !path) return null;
-  const dir = deps.hubFolder(app);
-  if (!dir || !nodeFs.existsSync(dir)) return null;
-  deps.useDeck({ DL_MOODS: [{ id: 'any' }] });
-  return deps.createCardDeck({ hub: deps.createHub(dir, { fs: nodeFs, path, who: 'personal' }), to: 'personal' });
-}
-
 if (typeof module !== 'undefined')
   module.exports = {
     PHONE_LINE,
-    getPhoneOllama,
-    getHubDoorOf,
-    getDealerDeckOf
+    getPhoneOllama
   };

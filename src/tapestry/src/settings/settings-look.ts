@@ -3,6 +3,7 @@
 // palette, finding the open Home (the Colours picture copies its hero), the drawn sketch of Home (only when no Home is
 // open) and the build line. The pages themselves are colours-page.ts and pictures-page.ts.
 const { getWhPaletteVars } = require('../../../shuttle/src/look/look.ts');
+const { showPicture } = require('../home/home-picture-wait.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
 const { setVars, getWhObsidianDark } = require('./settings-helpers.ts');
 
@@ -45,7 +46,8 @@ class WorkSettingsLook {
     if (settings.img === 'own') {
       const url = this.plugin.imageUrl(settings.ownImage);
       if (url) {
-        const own = ban.createEl('img', { cls: 'wh-pv-own', attr: { src: url, alt: '' } });
+        const own = ban.createEl('img', { cls: 'wh-pv-own', attr: { alt: '' } });
+        showPicture(own, url, { owner: this, shouldListen: true });
         setPicturePosition(own, settings.ownImage, settings);
       } else ban.createDiv({ cls: 'wh-pv-own-slot', text: '[Your image]' });
     }

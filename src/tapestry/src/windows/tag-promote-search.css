@@ -302,7 +302,7 @@
 .tp-engine-search .tp-en-hit-meta > span:not(.tp-en-tag) {
   display: none;
 } /* the mock's rows are the note's name: the similarity number is not drawn (a score, not a name) */
-.tp-engine-search .tp-en-hit-meta:not(:has(.tp-en-tag)) {
+.tp-engine-search .tp-en-hit-meta.tp-en-hit-bare {
   display: none;
 }
 .tp-engine-search .search-input-clear-button,

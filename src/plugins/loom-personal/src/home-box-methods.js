@@ -1,24 +1,19 @@
-// caps: notes-read, notes-write, local-model, hub-send
+// caps: notes-read, notes-write, local-model
 // Loom Personal's Home box: park a thought (one <stamp>-park.md note in every mode; getDoors still holds the hub, the
 // phone inbox and the Scratch page for older parks and the other routes),
 // take it back, and ask the vault's notes a question. getHomeBoxMethods() returns methods that the plugin
 // class takes on (Object.assign onto its prototype), so `this` is the plugin.
 'use strict';
 const { Platform } = require('obsidian');
-const { getHubDirOf } = require('./hub-setting.js');
-const { createSendingHub } = require('../../../bolts/src/hub-send/hub-send.ts');
 const { addPhoneCapture, movePhoneCaptureToDone } = require('../../../bolts/src/phone-inbox/phone-inbox.ts');
-const { optional } = require('../../../bolts/src/text/text.ts');
 const { createWaAsk } = require('../../../bolts/src/work-ask/work-ask.ts');
 const { getWhPark, getWhUnpark } = require('../../../tapestry/src/home/home-model.ts');
 const { getTextWithTopic } = require('../../../shuttle/src/home/topic-intake.ts');
-const { getHubDoorOf } = require('./phone.js');
 const { makePageInboxDoor } = require('./scratch-page-door.js');
 const { getParkDoorOf } = require('./no-ask-wiring.js');
 const { isParkName } = require('../../../bolts/src/atomic-filer/park-note-tags.ts');
 
-// The Home box's park mode: Tucker's hub inbox when the Hub folder setting names one (PC only), else null (the
-// vault's Scratch folder takes it). The logic is in src/phone.js.
+// The Home box's hub door: the phone's _phone-inbox\ on a phone, null on a PC (the vault's Scratch folder takes it).
 function getHubDoor(plugin) {
   const app = plugin.app;
   // A phone has no Node fs and no hub folder: its parks land in the vault's _phone-inbox\, which the PC drains.
@@ -29,7 +24,7 @@ function getHubDoor(plugin) {
       remove: (file) => movePhoneCaptureToDone(adapter, file)
     };
   }
-  return getHubDoorOf(app, { optional, hubFolder: () => getHubDirOf(plugin), createSendingHub });
+  return null;
 }
 
 /**

@@ -1,16 +1,11 @@
-// caps: notes-read, notes-write, hub-read
-// Loom Personal's two Home card actions that change something: ticking an open loop in its note, and Dealer's cards.
+// caps: notes-read, notes-write
+// Loom Personal's Home card action that changes something: ticking an open loop in its note. Dealer's cards are gone
+// from Loom Personal; dealerDeck and dealerAct stay as empty answers because shared Home wiring still asks for them.
 // getLoopAndDealerMethods() returns methods that the plugin class takes on (Object.assign onto its prototype), so
 // `this` is the plugin.
 'use strict';
-const { createHub } = require('../../../bolts/src/hub/hub.ts');
-const { getHubDirOf } = require('./hub-setting.js');
-const { useDeck, createCardDeck } = require('../../../bolts/src/task-cards/task-cards.ts');
-const { optional } = require('../../../bolts/src/text/text.ts');
-const { Platform } = require('obsidian');
 const { getWhNotify, getWhTickedNotice } = require('../../../tapestry/src/settings/notices.ts');
 const { getWhTickLoopText, getWhUntickLoopText } = require('../../../bolts/src/work-plugin-rules/work-plugin-rules.ts');
-const { getDealerDeckOf } = require('./phone.js');
 
 /** @returns {object} the loop and Dealer methods, for Object.assign onto the plugin class */
 function getLoopAndDealerMethods() {
@@ -43,30 +38,16 @@ function getLoopAndDealerMethods() {
       return true;
     },
 
-    // Dealer's cards for this vault (hub cards with to: personal), one at a time. Nothing when the hub folder or the
-    // cards are not there.
+    // No Dealer deck in Loom Personal: the shared Home wiring asks for the deck and finds none (no Dealer cards), and
+    // acting on a card that is not there changes nothing.
 
-    /** @this {any} the plugin */
+    /** @returns {null} no deck */
     dealerDeck() {
-      const isMobile = !!Platform.isMobile;
-      return getDealerDeckOf(this.app, {
-        isMobile,
-        optional,
-        hubFolder: () => getHubDirOf(this),
-        useDeck,
-        createCardDeck,
-        createHub
-      });
+      return null;
     },
 
-    /** @this {any} the plugin */
-    async dealerAct(dealt, actionId) {
-      const deck = this.dealerDeck(),
-        card = deck && deck.all().find((entry) => entry.id === dealt.id);
-      if (!card) return true;
-      const outcome = actionId === 'done' ? deck.done(card) : deck.notNow(card);
-      if (!outcome.ok) getWhNotify('This card changed in another window.');
-      if (this.home) await this.home.touch();
+    /** @returns {Promise<boolean>} true: there is no card to act on */
+    async dealerAct() {
       return true;
     }
   };

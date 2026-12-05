@@ -30,6 +30,10 @@ class WorkHomeLayout {
   // (home-phone-layout-view.ts); that redraw is debounced, so the old layout is fitted until it runs.
   fit() {
     if (!this.root) return;
+    // (a tab that is not showing has no width: its rows are left as they are, and the fit that comes with the width
+    // when it shows again finds them already at that width. Reading "no width" as the 1400 px fallback laid every row
+    // out again, twice)
+    if (this.contentEl && this.contentEl.offsetWidth === 0) return;
     this.keepPaneWidth = (this.contentEl && this.contentEl.offsetWidth) || this.keepPaneWidth; // (home-keep-feed.ts)
     this.checkPhoneLayout();
     this.fitHero();

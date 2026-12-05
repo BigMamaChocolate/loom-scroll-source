@@ -4,6 +4,7 @@
 // placed), a click opens the placement editor; one solid button picks another image. The tab does the placing
 // (getPlacementPaths, openPlacementEditor in settings-placement.ts).
 // Tested in Node: tapestry/test/settings/place-page.test.js.
+const { showPicture } = require('../home/home-picture-wait.ts');
 const { WhImagePicker } = require('./image-picker.ts');
 const { drawHint, drawButtons } = require('./page-controls.ts');
 
@@ -28,7 +29,10 @@ function drawThumbnails(tab: any, body: any): void {
         'data-k': 'place-' + path
       }
     });
-    if (url) thumb.createEl('img', { cls: 'wh-set-place-img', attr: { src: url, alt: '', loading: 'lazy' } });
+    if (url) {
+      const preview = thumb.createEl('img', { cls: 'wh-set-place-img', attr: { alt: '', loading: 'lazy' } });
+      showPicture(preview, url, { owner: tab, shouldListen: true });
+    }
     if (hasPlacement) thumb.createSpan({ cls: 'wh-set-place-mark', attr: { 'aria-hidden': 'true' } });
     thumb.addEventListener('click', () => tab.openPlacementEditor(path));
   }

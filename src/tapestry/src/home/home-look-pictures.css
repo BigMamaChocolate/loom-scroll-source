@@ -348,7 +348,7 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-arted[data-part='recap'] > .tp-l2-ca
     drop-shadow(0 0 4px color-mix(in srgb, var(--tp-l2-cream) 35%, transparent));
 }
 .tp-home.tp-look :is(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted) > .tp-l2-sym,
-.tp-home.tp-look .tp-l2-part[data-cover]:has(.tp-pic-img) > .tp-l2-sym,
+.tp-home.tp-look .tp-l2-part[data-cover].tp-l2-has-pic > .tp-l2-sym,
 .tp-home.tp-look .tp-l2-frame {
   filter: var(--tp-l2-line-glow);
 }
@@ -358,7 +358,7 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-arted[data-part='recap'] > .tp-l2-ca
   filter: drop-shadow(0 0 2px var(--tp-l2-sink)) drop-shadow(0 1px 3px var(--tp-l2-sink));
 }
 .tp-home.tp-look.tp-l2-light :is(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted) > .tp-l2-sym,
-.tp-home.tp-look.tp-l2-light .tp-l2-part[data-cover]:has(.tp-pic-img) > .tp-l2-sym {
+.tp-home.tp-look.tp-l2-light .tp-l2-part[data-cover].tp-l2-has-pic > .tp-l2-sym {
   filter: var(--tp-l2-line-glow);
 }
 .tp-home.tp-look .tp-l2-t-s2 > .tp-l2-sym-gate {

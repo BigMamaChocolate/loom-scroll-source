@@ -30,8 +30,6 @@ const { getWhNotify } = require('../../../tapestry/src/settings/notices.ts');
 const { WH_EN_JOBS } = require('../../../tapestry/src/settings/engine-board.ts');
 const { getIsEngineAllowed } = require('./ai-wiring.js');
 const { makeAtomicDoor } = require('./atomic-door.js');
-const { getCarryOverMethods } = require('./carry-over-wiring.js');
-const { dropHeldFolders } = require('./carry-over-engine.js');
 
 const FILING_INTERVAL_MS = 30000; // while Obsidian is open
 const FILING_DEBOUNCE_MS = 2000; // a burst of changes in the inbox is one run
@@ -107,7 +105,7 @@ function getSettingsMethods() {
       const { inboxFolder, notesFolder, sourcesFolder } = this.getFilingFolders();
       return {
         ...this.getTuningValues(),
-        inboxFolders: dropHeldFolders([inboxFolder], this.atomic.holding), // not what the old engine still files
+        inboxFolders: [inboxFolder],
         // parked thoughts: filed too
         parkFolder: getVaultPath(getCleanPark(this.settings && this.settings.park).folder),
         notesFolder,
@@ -225,8 +223,6 @@ function getRunMethods() {
       this.filingBusy = true;
       let run;
       try {
-        // a failed look at the old engine is logged and never stops filing
-        await this.lookForPythonEngine().catch((error) => console.error('Loom: the old-engine look failed', error));
         try {
           const filer = this.makeFiler();
           run = options.isDry ? await filer.preview() : await filer.run();
@@ -305,13 +301,7 @@ function getScheduleMethods() {
         if (isInbox(file)) this.scheduleFiling();
       };
       workspace.onLayoutReady(() => {
-        this.carryOverOnce()
-          .catch(() => {
-            // the old engine is optional: a failure here never stops filing
-          })
-          .then(() => this.lookForPythonEngine())
-          .then(() => this.lookAtInbox())
-          .then(() => this.paint());
+        this.lookAtInbox().then(() => this.paint());
         this.scheduleFiling();
       });
       this.registerEvent(vault.on('create', onChange));
@@ -335,7 +325,7 @@ function getBoardMethods() {
         lines: view.lines,
         waiting: [...atomic.waiting],
         recent: [...atomic.recent],
-        log: [this.getPythonEngineLine(), ...atomic.log].filter(Boolean),
+        log: atomic.log.filter(Boolean),
         buttons: MAINTENANCE_BUTTONS
       };
     },
@@ -409,8 +399,7 @@ function getAtomicParts() {
     getRunRecordMethods(),
     getScheduleMethods(),
     getBoardMethods(),
-    getMaintenanceMethods(),
-    getCarryOverMethods()
+    getMaintenanceMethods()
   ];
 }
 

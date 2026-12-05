@@ -2,7 +2,7 @@
 // Loom Personal: the review card's wiring. The card is the existing New screenshot card; this file keeps what it
 // shows (the in-vault inbox through the one shared reader, so the phone works with no "Bring in" on the PC; S13: a
 // Scratch note no longer gets this card) and does what its buttons do. Nothing reaches the feed until File it.
-// makeReviewCard(plugin, deps, { getOutside, guard, onChange?, listPending? }) -> {
+// makeReviewCard(plugin, deps, { guard, onChange?, listPending? }) -> {
 //   refresh()                        read the inbox and Scratch again, start the guess for the top card, tell onChange
 //   getHost()                        { item, guess, lastKind } for the mapper (host.review); with no card waiting
 //                                    { life: { lastText, stuck } } (the sign-of-life line); none before the first read
@@ -11,7 +11,7 @@
 //                                    { done, needsTopics?, said?, error? }; choice = { kind, topics, lines, isChanged }
 //   letGo(card) / park(card)         Not needed (set aside, never deleted) / the words to the park door, then set aside
 //   getLine(card, choice) / getTopics()   the guess line for what the user changed so far / the approved topic list
-//   getPictureUrl(card)              the picture of a shot in the outside inbox, as a blob URL (desktop only)
+//   getPictureUrl(card)              always null now (no inbox outside the vault; Home still asks)
 //   settleGuess()                    resolves when the guess running now has answered (tests)
 // registerReviewCard(plugin, deps, parts) makes it and keeps it as plugin.review (the screenshot job, every 30 s and on
 // load, calls plugin.review.refresh()).
@@ -92,7 +92,7 @@ function startGuess(ctx) {
 async function readLife(ctx) {
   const { plugin, state } = ctx;
   try {
-    const read = await ctx.listLife(plugin.app.vault.adapter, ctx.getOutside());
+    const read = await ctx.listLife(plugin.app.vault.adapter);
     const saved = plugin.settings.lastFromPhone || '';
     const life = getSignOfLife({ names: read.names, reasons: read.reasons, lastStamp: saved });
     Object.assign(state, { life: { lastText: life.lastText, stuck: life.stuck } });
@@ -108,7 +108,7 @@ async function readLife(ctx) {
 async function refreshReview(ctx) {
   const { plugin, state } = ctx;
   try {
-    state.records = await ctx.listPending(plugin.app.vault.adapter, ctx.getOutside());
+    state.records = await ctx.listPending(plugin.app.vault.adapter);
   } catch (error) {
     console.warn('Loom Personal: could not look for things to review', error);
   }
@@ -152,7 +152,7 @@ function addNeverAsk(ctx, path) {
 async function runAnswer(ctx, card, answer) {
   const { plugin, deps } = ctx;
   const run = await ctx.guard.run(() =>
-    deps.shots.bringInShots(plugin.app.vault.adapter, ctx.getOutside(), {
+    deps.shots.bringInShots(plugin.app.vault.adapter, undefined, {
       only: getHashOf(card),
       review: async () => answer,
       handOver: deps.engineHandOver,
@@ -178,17 +178,6 @@ async function runPark(ctx, card) {
   return runAnswer(ctx, card, { action: 'trash' });
 }
 
-async function readPictureUrl(ctx, card) {
-  const outside = ctx.getOutside();
-  if (!card.thumbOutside || !outside) return null;
-  try {
-    const bytes = await outside.adapter.readBinary(card.thumbOutside);
-    return URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
-  } catch (error) {
-    return null;
-  }
-}
-
 /** The guess line as the card shows it now (the guess, or what the user changed on it). */
 const getLineOf = (ctx, card, choice) =>
   getGuessLine({
@@ -204,7 +193,6 @@ function makeReviewCard(plugin, deps, parts) {
     plugin,
     deps,
     guard: parts.guard,
-    getOutside: parts.getOutside,
     listPending: parts.listPending || listPendingShots,
     listLife: parts.listLife || listInboxLife,
     state: {
@@ -229,7 +217,7 @@ function makeReviewCard(plugin, deps, parts) {
     file: (card, choice) => runFile(ctx, card, choice),
     letGo: (card) => runAnswer(ctx, card, { action: 'trash' }),
     park: (card) => runPark(ctx, card),
-    getPictureUrl: (card) => readPictureUrl(ctx, card),
+    getPictureUrl: () => Promise.resolve(null),
     settleGuess: () => ctx.state.pending
   };
 }

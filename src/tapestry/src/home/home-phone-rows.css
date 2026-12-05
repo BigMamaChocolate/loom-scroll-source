@@ -69,14 +69,14 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-row.tp-ph-row-plai
 body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-rows-short > .tp-ph-row-more {
   display: none;
 }
-body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part:has(.tp-ph-rows-fold:not(.tp-ph-rows-short)) {
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-part-has-fold.tp-ph-part-has-fold {
   height: auto;
   min-height: var(--tp-ph-main-h);
 }
 body
   .tp-home.tp-look.tp-ph-on
   .tp-ph-feed
-  .tp-ph-part:has(.tp-ph-rows-fold:not(.tp-ph-rows-short))
+  .tp-ph-part.tp-ph-part-has-fold.tp-ph-part-has-fold
   > .tp-l2-card:not(.tp-pic) {
   height: auto;
   min-height: var(--tp-ph-main-h);

@@ -197,15 +197,6 @@ class WorkHomeDrop {
       this.makeHomeButton(acts, { label: 'Open source', style: 'ink' }, () =>
         this.openFile({ path: first.quotes[0].path })
       );
-    if (first.grounded)
-      this.makeHomeButton(acts, { label: 'Copy answer', style: 'line-ink' }, async () => {
-        try {
-          await navigator.clipboard.writeText(first.text);
-          new Notice('Answer copied.');
-        } catch {
-          new Notice('Could not copy');
-        }
-      });
     this.makeHomeButton(acts, { label: 'Clear', style: 'line-ink' }, () => {
       this.clear();
       this.input.focus();

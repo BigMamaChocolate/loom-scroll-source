@@ -935,3 +935,21 @@ body.is-mobile .tp-set .tp-en-more > summary::before {
   font-size: 12px;
   color: var(--text-muted);
 }
+
+/* A picture of a settings page or picker fades in once decoded (home-picture-wait.ts showPicture): the same 300 ms, opacity
+   only, as Home's (home-look-motion.css). Pending hides it until then; with reduced motion (the system setting, or
+   Obsidian's own) it simply appears. These keyframes are shared with the Scratch page (scratch-page.css). */
+:is(.tp-set-place-img, .tp-place-full, .tp-place-crop-img, .tp-pv-own, .tp-imgpick-tile img)[data-pic-fade='pending'] {
+  opacity: 0;
+}
+@keyframes tp-ph-pic-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.is-reduced-motion)
+    :is(.tp-set-place-img, .tp-place-full, .tp-place-crop-img, .tp-pv-own, .tp-imgpick-tile img)[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
+  }
+}

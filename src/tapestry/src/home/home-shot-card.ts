@@ -7,6 +7,7 @@ import type { HomeCardPartState } from './home-view-state';
 const { Notice } = require('obsidian');
 const { runWhShotAction } = require('./home-shot-action.ts');
 const { setAct } = require('./home-acts.ts');
+const { showPicture } = require('./home-picture-wait.ts');
 
 /** On a phone these two stay buttons on the card; any other button goes in the "…" list. */
 const PHONE_FIRST = ['shot-keep', 'shot-trim'];
@@ -48,7 +49,8 @@ class WorkHomeShotCard {
     const url = this.plugin.imageUrl(card.thumb && card.thumb.path);
     if (!url && card.thumbOutside) return this.drawReviewOutsideThumb(element, card);
     if (!url) return;
-    const img = element.createEl('img', { cls: 'wh-shot-thumb', attr: { src: url, alt: '' } });
+    const img = element.createEl('img', { cls: 'wh-shot-thumb', attr: { alt: '' } });
+    showPicture(img, url, { owner: this });
     setAct(img, 'error', { do: 'actRemove' });
   }
 

@@ -64,7 +64,7 @@
     animation-timeline: --tp-home-page;
     animation-range: 0 calc(640px / var(--tp-hero-zoom, 1));
   }
-  /* the layer's own box and the drift only where motion is allowed: under reduced motion the layer stays display: contents
+  /* the layer's own box and the drift only where motion is allowed: under reduced motion the layer stays a plain filled box
      (art-banner.css) with no animation, which the old reduced-motion override forced */
   @media (prefers-reduced-motion: no-preference) {
     .tp-home:not(.is-static, .tp-l2-still) .tp-hero-win > .tp-art-layer {
@@ -154,15 +154,18 @@
 .tp-home .tp-hero-panel .tp-parked-where {
   zoom: calc(1 / var(--tp-hero-zoom, 1));
 }
-/* what the search shows is solid and on top: the greeting steps aside while it is open. The hide is !important so it beats the
-   opening's visibility: visible on the greeting's word slots (home-opening.css, not important), whatever the opening's selectors weigh */
+/* what the search shows is solid and on top: the greeting steps aside while it is open. The hide wins by specificity: the root class
+   is written twelve times, which puts it above the opening's visibility: visible on the greeting's word slots (home-opening.css)
+   and above the less-motion stops (the highest is twelve classes). No inline style reaches these elements. */
 .tp-home .tp-hero-panel .tp-drop {
   position: relative;
   z-index: 4;
 }
-.tp-home.tp-drop-open.tp-drop-open .tp-greet,
-.tp-home.tp-drop-open.tp-drop-open .tp-greet * {
-  visibility: hidden !important;
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-drop-open .tp-greet,
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-drop-open
+  .tp-greet
+  * {
+  visibility: hidden;
 }
 /* the results drop below the hero (user's pick, N1 mock option 1 "below hero"): one panel the full width of the hero row, its
    zoom undone so the rows read at their own 15 px, hung from the pin's foot. The drop's own lengths are real screen px (the

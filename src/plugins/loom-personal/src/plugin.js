@@ -31,8 +31,6 @@ const { WH_MOCK } = require('../../../tapestry/src/home/home-model.ts');
 const { getWhHomeShape } = require('../../../shuttle/src/home/home-shape.ts');
 const { VIEW_HOME, WorkHomeView } = require('../../../tapestry/src/home/home-view.ts');
 const { VIEW_LOOM_PANEL } = require('../../../tapestry/src/views/loom-panel-view.ts');
-const { getHubDirOf, storeSiblingHub } = require('./hub-setting.js');
-const { createSendingHub } = require('../../../bolts/src/hub-send/hub-send.ts');
 const { getWhNormalizeSettings, getWhUnknownKeys } = require('../../../shuttle/src/look/look.ts');
 const { getWhNotify } = require('../../../tapestry/src/settings/notices.ts');
 const kitIo = require('../../../bolts/src/obsidian-io/obsidian-io.ts');
@@ -43,12 +41,7 @@ const { getWhRegisterParts, getWhEngineStep, getWhMigrateOld } = require('../../
 const { PERSONAL_PARTS } = require('../../../shuttle/src/look/personal-parts.ts');
 const { movePhoneInbox } = require('../../../bolts/src/phone-inbox/phone-inbox.ts');
 const { makePageDrainTarget } = require('../../../shuttle/src/home/scratch-page-drain.ts');
-const {
-  getShotsFolder,
-  makeOutsideInbox
-} = require('../../../bolts/src/pick-up-icloud-screenshots/pick-up-icloud-screenshots.ts');
 const { WorkSettingTab } = require('../../../tapestry/src/settings/tabbed-settings-tab.ts');
-const { optional } = require('../../../bolts/src/text/text.ts');
 const { registerPersonalCommands } = require('./commands.js');
 const { mixInGroups } = require('./mix-in-groups.js');
 const { getHomeBoxMethods } = require('./home-box-methods.js');
@@ -121,34 +114,23 @@ class LoomPersonal extends Plugin {
     this.registerWindowEvents();
     this.copyOldSettings();
     this.paint();
-    // the PC moves what the phone parked into the hub, or into Scratch when there is no hub: on load, then on a
+    // the PC moves what the phone parked into Scratch: on load, then on a
     // light interval
     if (!Platform.isMobile) {
       this.app.workspace.onLayoutReady(async () => {
-        await storeSiblingHub(this); // (once: a _hub beside the vault becomes the Hub folder setting)
         this.movePhoneParks();
       });
       this.registerInterval(window.setInterval(() => this.movePhoneParks(), PHONE_DRAIN_MS));
     }
   }
 
-  // Where the PC drains _phone-inbox\ to: the hub's inbox when the Hub folder setting names one, else the Scratch
-  // page (each capture a stamped thought under the day it was captured; S13).
+  // Where the PC drains _phone-inbox\ to: the Scratch page (each capture a stamped thought under the day it was
+  // captured; S13).
   getPhoneDrainTarget() {
-    const fileSystem = optional('fs'),
-      path = optional('path'),
-      dir = getHubDirOf(this);
-    if (!fileSystem || !path || !dir || !fileSystem.existsSync(dir)) return makePageDrainTarget(this);
-    const hub = createSendingHub(dir, { fs: fileSystem, path, who: 'obsidian' });
-    const getHubPath = (name) => path.join(dir, 'inbox', name);
-    return {
-      exists: (name) => fileSystem.existsSync(getHubPath(name)),
-      read: (name) => fileSystem.readFileSync(getHubPath(name), 'utf8'),
-      write: (name, text) => hub.writeAtomic(getHubPath(name), text)
-    };
+    return makePageDrainTarget(this);
   }
 
-  // Desktop only: _phone-inbox\ (parked on the phone, carried by sync) into the hub's inbox or Scratch\ (see
+  // Desktop only: _phone-inbox\ (parked on the phone, carried by sync) into Scratch\ (see
   // getPhoneDrainTarget); the originals go to _phone-inbox\done\. Never deletes anything; a failure is one console
   // line.
   async movePhoneParks() {
@@ -171,8 +153,6 @@ class LoomPersonal extends Plugin {
       applyBatchAnswers,
       countPendingShots,
       undoLastFiling,
-      getShotsFolder,
-      makeOutsideInbox,
       makeKindGuesser,
       SHOT_KINDS
     };

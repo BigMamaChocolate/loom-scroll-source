@@ -1,14 +1,13 @@
 // caps: none
-/* eslint-disable local/function-verb-name --
-   every method of this mixin starts with `art` so no name collides with another slice of the Home view. */
 // Tapestry (view): Home: a picture of the Art folder that fails to load (a file that is not downloaded, zero bytes, not
 // a picture) or is too small to stand in a window drops only itself. Its slot takes the next picture of the pool that
 // no slot shows and that has not failed in this open, and only when none is left does the slot become the tonal tile
 // with its symbol (rules 38 and 64). A failure is remembered for this open only (the view's own set), so the next open
 // tries the picture again. A picture from outside the Art folder (a note's own) keeps the old way: it is dropped.
-// getNextArt({ pool, shown, failed, from }) -> the path, or undefined for none. The mixin's artReplace(img) swaps the
+// getNextArt({ pool, shown, failed, from }) -> the path, or undefined for none. The mixin's replaceArt(img) swaps the
 // picture in place and says whether it did. Tested in Node: tapestry/test/home/home-art-retry.test.js.
 const { setPicturePosition } = require('../art/picture-position.ts');
+const { showPicture } = require('./home-picture-wait.ts');
 const { isRemotePicture } = require('./home-picture-source.ts');
 const { getSmallerPictureLink } = require('../../../shuttle/src/home/board-art.ts');
 
@@ -29,10 +28,10 @@ class HomeArtRetry {
 
   // Hand the slot of a failed or tiny Art folder picture the next picture of the pool; false when there is none (or the
   // picture is not from the Art folder), and the caller drops it.
-  artReplace(img: any): boolean {
+  replaceArt(img: any): boolean {
     const path = img.getAttribute('data-pic-path'),
       pool = (this.getCardArt() as Array<{ path: string }>).map((item) => item.path);
-    if (isRemotePicture(path)) return this.artRetryBoard(img, path);
+    if (isRemotePicture(path)) return this.retryArtBoard(img, path);
     if (!path || !pool.includes(path)) return false;
     const failed: Set<string> = this.artFailed || (this.artFailed = new Set<string>());
     failed.add(path);
@@ -46,7 +45,7 @@ class HomeArtRetry {
       if (!next) return false;
       const url = this.plugin.imageUrl(next);
       if (url) {
-        this.artSwap(img, next, url);
+        this.swapArt(img, next, url);
         return true;
       }
       failed.add(next); // (a file the vault no longer has: the next one)
@@ -56,11 +55,11 @@ class HomeArtRetry {
 
   // A board picture that fails to load: its smaller address is tried once; when that fails too (or there is none), the
   // link is dropped from the remembered list and the slot is dropped as today (false).
-  artRetryBoard(img: any, path: string): boolean {
+  retryArtBoard(img: any, path: string): boolean {
     const smaller = getSmallerPictureLink(path);
     if (smaller !== path && !img.hasAttribute('data-board-small')) {
       img.setAttribute('data-board-small', 'true');
-      img.setAttribute('src', smaller);
+      showPicture(img, smaller, { shouldListen: true, isWatched: true });
       return true;
     }
     this.plugin.dropBoardPicture?.(path)?.catch((error: unknown) => console.error('Home: board picture', error));
@@ -68,7 +67,7 @@ class HomeArtRetry {
   }
 
   // The same img element shows another file: its source, its recorded path and its position.
-  artSwap(img: any, path: string, url: string) {
+  swapArt(img: any, path: string, url: string) {
     img.setAttribute('data-pic-path', path);
     this.setPictureSource(img, path, url);
     setPicturePosition(img, path, this.plugin.settings);

@@ -12,8 +12,8 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:hover .tp-actions,
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:hover > .tp-push,
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:focus-within .tp-actions,
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:focus-within > .tp-push,
-body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:has(> .tp-ph-menu) .tp-actions,
-body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:has(> .tp-ph-menu) > .tp-push,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-l2-menu-open .tp-actions,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-l2-menu-open > .tp-push,
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part.is-menu .tp-l2-card .tp-actions,
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part.is-menu .tp-l2-card > .tp-push {
   opacity: 1;

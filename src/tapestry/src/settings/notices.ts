@@ -3,6 +3,9 @@
 // notes" hit rows.
 const { Notice } = require('obsidian');
 
+const TICKED_NOTICE_MS = 10000; // (the Undo notice stays up this long)
+const SIMILARITY_DIGITS = 2;
+
 // A one-line notice. ms is optional (Obsidian's default when left out).
 function getWhNotify(text: string, millis?: number) {
   return millis ? new Notice(text, millis) : new Notice(text);
@@ -15,7 +18,7 @@ function getWhTickedNotice(onUndo: () => unknown) {
   const element = document.createElement('button');
   element.textContent = 'Undo';
   frag.append(element);
-  const notice = new Notice(frag, 10000);
+  const notice = new Notice(frag, TICKED_NOTICE_MS);
   element.addEventListener('click', async () => {
     await onUndo();
     notice.hide();
@@ -23,15 +26,16 @@ function getWhTickedNotice(onUndo: () => unknown) {
   return notice;
 }
 
-// One search hit in the "Ask your notes" suggester. en is the class prefix (WH_EN).
-function renderWhHit(en: string, hit: any, element: any) {
-  element.addClass(en + '-hit');
-  element.createDiv({ cls: en + '-hit-title', text: hit.title });
-  if (hit.snippet) element.createDiv({ cls: en + '-hit-snippet', text: hit.snippet });
-  const meta = element.createDiv({ cls: en + '-hit-meta' });
-  meta.createSpan({ text: `similarity ${hit.similarity.toFixed(2)}` });
-  if (!hit.here) meta.createSpan({ cls: en + '-tag', text: `in ${hit.vault}` });
-  if (hit.weak) meta.createSpan({ cls: en + '-tag ' + en + '-tag-weak', text: 'not a close match' });
+// One search hit in the "Ask your notes" suggester. prefix is the class prefix (WH_EN).
+function renderWhHit(prefix: string, hit: any, element: any) {
+  element.addClass(prefix + '-hit');
+  element.createDiv({ cls: prefix + '-hit-title', text: hit.title });
+  if (hit.snippet) element.createDiv({ cls: prefix + '-hit-snippet', text: hit.snippet });
+  const hasTag = !hit.here || !!hit.weak; // (the css hides a meta line with no tag: it reads the mark, not :has)
+  const meta = element.createDiv({ cls: prefix + '-hit-meta' + (hasTag ? '' : ' ' + prefix + '-hit-bare') });
+  meta.createSpan({ text: `similarity ${hit.similarity.toFixed(SIMILARITY_DIGITS)}` });
+  if (!hit.here) meta.createSpan({ cls: prefix + '-tag', text: `in ${hit.vault}` });
+  if (hit.weak) meta.createSpan({ cls: prefix + '-tag ' + prefix + '-tag-weak', text: 'not a close match' });
 }
 
 if (typeof module !== 'undefined') module.exports = { getWhNotify, getWhTickedNotice, renderWhHit };

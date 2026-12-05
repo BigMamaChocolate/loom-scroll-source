@@ -3,6 +3,7 @@
 // previews (hero banner, clock picture and picture placement all use it).
 // Tested in Node: test/settings/image-picker.test.js.
 const { Modal } = require('obsidian');
+const { showPicture } = require('../home/home-picture-wait.ts');
 
 const IMAGE_EXT = /^(png|jpe?g|webp|gif|svg|avif|bmp)$/i;
 // the most previews drawn at once; the filter narrows a bigger vault (the images load as they scroll into view)
@@ -39,14 +40,17 @@ class WhImagePicker extends Modal {
 
   drawGrid(query) {
     this.gridEl.empty();
-    const text = String(query || '').trim().toLowerCase(),
+    const text = String(query || '')
+        .trim()
+        .toLowerCase(),
       found = this.getItems().filter((item) => !text || item.path.toLowerCase().includes(text));
     for (const file of found.slice(0, SHOW_MAX)) {
       const tile = this.gridEl.createEl('button', {
         cls: 'wh-imgpick-tile',
         attr: { type: 'button', title: file.path, 'aria-label': file.name }
       });
-      tile.createEl('img', { attr: { src: this.app.vault.getResourcePath(file), alt: '', loading: 'lazy' } });
+      const preview = tile.createEl('img', { attr: { alt: '', loading: 'lazy' } });
+      showPicture(preview, this.app.vault.getResourcePath(file), { owner: this, shouldListen: true });
       tile.addEventListener('click', () => {
         this.close();
         this.onPick(file);

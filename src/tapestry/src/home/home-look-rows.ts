@@ -8,28 +8,18 @@ const { getLookRows, getLookNarrow } = require('./home-look-slots.ts');
 const { checkLookRules } = require('./home-look-rules-live.ts');
 const { findTodayEnd, getTodayRows } = require('./home-look-end.ts');
 const { getSpareArt, getTakenArt, getUnusedPictures } = require('./home-look-pack.ts');
-const { getBiteMask, getClipFacts, getClipPath, getRadii, LOOK_CORNERS } = require('../art/look-shapes.ts');
-const { getMotifCss } = require('../art/look-motif-mask.ts');
+const { getBiteMask, getRadii, LOOK_CORNERS } = require('../art/look-shapes.ts');
 const { getSlotPadding } = require('./home-phone-motif-assign.ts');
 const { getFrameSvg } = require('./home-look-svg.ts');
 const { drawSvgInto } = require('../art/svg-nodes.ts');
 const { fitLookChanged } = require('./home-look-refit.ts');
-const { setShortLabels } = require('./home-short-label.ts');
-const {
-  getColumnPadding,
-  getQuoteLeft,
-  getTextLines,
-  getCornerPadding,
-  getTextPadding,
-  getTitleFloor,
-  getTitleLines
-} = require('../art/look-tokens.ts');
+const { placeLookEntries } = require('./home-look-place.ts');
+const { getColumnPadding, getQuoteLeft, getCornerPadding, getTextPadding } = require('../art/look-tokens.ts');
 const { trimClampedTitles } = require('./home-look-card-words.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
 const { drawSlotGlyph } = require('./home-look-glyph.ts');
 const { withDefaultGlyph } = require('./home-default-glyph.ts');
-const { placeVideoCard } = require('./home-tides-video-place.ts');
-const { getSlotOrder, getArtCover, getTucks } = require('./home-look-motion.ts');
+const { getSlotOrder, getTucks } = require('./home-look-motion.ts');
 const { isReducedMotion } = require('./home-constants.ts');
 const { getLookTitleSize } = require('./home-look-quote-text.ts');
 const { fitSampleCard, isSampleCard, isSampleTitle } = require('./home-look-sample.ts');
@@ -37,7 +27,6 @@ const { HOME_ROW_NAMES_LOOK } = require('../../../shuttle/src/home/rows.ts');
 const { setAct } = require('./home-acts.ts');
 const { canWearArt, getPartShape } = require('./home-card-language.ts');
 const { isTinyArt } = require('./home-look-acts.ts');
-const { getFootPadding } = require('../art/look-clear.ts');
 const { getFeedLayout, NARROW_AT } = require('./home-layout.ts');
 const { getPartsOf } = require('./card-type-looks.ts');
 const { drawParts, TEXT_PARTS } = require('./card-parts.ts');
@@ -51,6 +40,7 @@ const HEAD_H = 88;
 const FEED_CAP = 1480;
 
 type Size = { w: number; h: number };
+type PlaceEntry = { item: any; part: PlacedPart; row: PlacedRow };
 type TextCard = { el: LoomEl; kind: string; title: string; text: string; id: string };
 
 /** Which padding a slot's words take: the board's, or the narrow column's (nothing is stretched any more). */
@@ -61,7 +51,6 @@ const PADDING_OF: Record<PaddingKind, (role: string, w: number, h: number) => st
 };
 /** The Next event card's lines in one text: a calendar event's lines are told apart by a dot. */
 const getMeetingText = (meeting): string => (meeting.lines || []).join(meeting.isDaily ? ' · ' : ' ');
-const getPaddingKind = (isColumn: boolean): PaddingKind => (isColumn ? 'column' : 'board');
 
 class WorkHomeLook {
   [member: string]: any;
@@ -344,12 +333,17 @@ class WorkHomeLook {
 
   // Each slot of today's rows in its place at this width (a narrow column's rows grow to their words).
   placeLookRows(rows: PlacedRow[], total: number, isNarrow: boolean) {
-    const byKey = new Map<string, PlacedRow>(rows.map((row) => [row.key, row]));
+    const byKey = new Map<string, PlacedRow>(rows.map((row) => [row.key, row])),
+      entries: PlaceEntry[] = [];
     for (const item of this.lookParts) {
       const row = byKey.get(item.row);
       const part = row && row.parts.find((candidate) => candidate.id === item.part.id);
       if (!part || !row) continue;
-      this.placeLookPart(item, part, total);
+      entries.push({ item, part, row });
+    }
+    // (all the writes, then all the reads, and so on: not one slot at a time)
+    placeLookEntries(this, entries, total);
+    for (const { item, row } of entries) {
       item.section.style.height = isNarrow ? 'auto' : HEAD_H + row.contentH + row.padBottom + 'px';
       item.stage.style.height = isNarrow ? 'auto' : row.contentH + 'px';
     }
@@ -380,25 +374,7 @@ class WorkHomeLook {
   }
 
   placeLookPart(item, part: PlacedPart, total: number) {
-    const slotElement = item.el,
-      rect = part.rect,
-      isColumn = typeof rect.w !== 'number', // (the narrow recipe: one column, in the flow)
-      size = { w: isColumn ? total : Number(rect.w), h: Number(rect.h) },
-      style = slotElement.style;
-    this.setLookShape(slotElement, part, size);
-    this.setLookText(item, size, getPaddingKind(isColumn));
-    placeVideoCard(slotElement, part, size); // (a liked video in a Motif: its box in the safe area)
-    const grown = part.canGrow ? { ...size, h: Math.max(size.h, slotElement.offsetHeight) } : size;
-    // (a Runner Motif part is cut to its own outline and bites: art/look-motif-mask.ts)
-    if (part.motif) style.cssText += getMotifCss(part.motif);
-    else style.clipPath = part.clip ? `path("${getClipPath(part.clip, { ...grown, ...getClipFacts(part) })}")` : '';
-    // a picture is drawn taller than its window by the drift each way, so its edge never shows while it moves
-    const cover = getArtCover(grown);
-    for (const img of Array.from<LoomEl>(slotElement.querySelectorAll('.wh-pic-img'))) {
-      img.style.top = cover.top + 'px';
-      img.style.height = cover.height + 'px';
-    }
-    this.drawLookLines(slotElement, part, grown);
+    placeLookEntries(this, [{ item, part }], total);
   }
 
   // The shape of a slot: its place, size, corners and mask (a text card in the narrow recipe grows to its words: its
@@ -421,27 +397,16 @@ class WorkHomeLook {
     style.setProperty('--wh-l2-quote-rise', (part.quoteRise ?? 0) + 'px');
   }
 
-  // The words of a slot: padding, title size, title line count and button labels (rule 13), for any title length.
+  // The words of a slot, first write: its padding (the rest of the words follow once the layout is read: setLookWords).
+  // Returns the card (null for a picture slot).
   setLookText(item, size: Size, kind: PaddingKind) {
     const article = item.el.querySelector(':scope > .wh-l2-card:not(.wh-pic)');
-    if (!article) return;
+    if (!article) return null;
     const slotId = item.part.id,
       corner = getCornerPadding(PADDING_OF[kind](slotId, size.w, size.h), item.part.r?.[0] ?? 0, slotId);
     // (a Runner Motif card keeps its words in its safe area, clear of every bite and tail)
     article.style.padding = getSlotPadding(item.part, size, this.isLookPhone()) || corner;
-    // (rule 11: the button line keeps 30 px from the foot; set here so the words are fitted with that room taken)
-    const push = article.querySelector(':scope > .wh-push');
-    if (push && !this.isLookPhone() && getComputedStyle(push).position !== 'absolute')
-      article.style.paddingBottom = getFootPadding(parseFloat(getComputedStyle(article).paddingBottom) || 0) + 'px';
-    article.style.setProperty('--wh-l2-title', getLookTitleSize(article, slotId, size.w));
-    article.style.setProperty('--wh-l2-lines', String(getTitleLines(slotId)));
-    const textLines = getTextLines(slotId);
-    if (textLines) article.dataset.textLines = String(textLines);
-    else delete article.dataset.textLines;
-    if (textLines) article.style.setProperty('--wh-l2-text-lines', String(textLines));
-    else article.style.removeProperty('--wh-l2-text-lines');
-    article.dataset.floor = String(getTitleFloor());
-    setShortLabels(article); // (rule 13: "Open note" reads "Open" where the full label cannot keep its padding)
+    return article;
   }
 
   // The part as its glyph is drawn: on the phone a card with no glyph of its own gets a default one.

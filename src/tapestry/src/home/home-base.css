@@ -299,6 +299,8 @@
   font-size: 44px;
   line-height: 1.12;
   max-width: 820px;
+  -webkit-user-select: text; /* iOS WebKit honours only the prefixed property; Obsidian's app.css sets it to none */
+  user-select: text; /* the card has no Copy answer button: the answer is copied by hand */
 }
 .tp-answer-quotes {
   display: flex;

@@ -48,3 +48,14 @@ body.is-phone .tp-sort-batch-modal .tp-batch-row.tp-yt-row {
 body.is-phone .tp-sort-batch-modal .tp-yt-row .tp-batch-acts {
   width: auto;
 }
+
+/* A row's picture fades in once decoded (home-picture-wait.ts showPicture): same 300 ms, opacity only. Pending hides it
+   until then; with reduced motion (the system setting, or Obsidian's own) it simply appears. */
+.tp-sort-batch-modal .tp-yt-pic[data-pic-fade='pending'] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.is-reduced-motion) .tp-sort-batch-modal .tp-yt-pic[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
+  }
+}

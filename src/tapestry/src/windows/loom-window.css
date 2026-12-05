@@ -98,10 +98,6 @@
   align-items: center;
   gap: 6px;
 }
-.tp-loom-window .tp-shot-kinds,
-.tp-loom-window .tp-shot-topics {
-  display: contents;
-}
 .tp-loom-window .tp-shot-offlist {
   display: flex;
   flex-wrap: wrap;

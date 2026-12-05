@@ -76,7 +76,7 @@ function getShotReviewResult(action: ReviewAction, text: string, picked?: string
 
 const getKindLabel = (kind: string): string => kind.charAt(0).toUpperCase() + kind.slice(1);
 
-type KindPicker = { getChosen: () => string; choose: (kind: string) => void; row: any };
+type KindPicker = { getChosen: () => string; choose: (kind: string) => void; sign: any };
 
 /**
  * The kind is one chip ("Other ▾") that opens the 210 px list of kinds (the Sort window's chip). The guess (a promise)
@@ -89,13 +89,15 @@ function makeKindPicker(setup: {
   guess: Promise<string | null> | undefined;
   isOpen: () => boolean;
   changed: () => void;
+  hasSign: boolean;
 }): KindPicker {
-  const { parent, kinds, guess, isOpen, changed } = setup;
+  const { parent, kinds, guess, isOpen, changed, hasSign } = setup;
   let chosen = '';
   const buttons: { kind: string; button: any }[] = [];
-  const row = parent.createDiv({ cls: 'lp-shot-kinds' });
-  const chip = row.createEl('button', { cls: 'lp-shot-kindchip', text: `${getKindLabel(NO_TAG_KIND)} ▾` });
-  const list = row.createDiv({ cls: 'lp-win-menu lp-shot-kindlist' });
+  const chip = parent.createEl('button', { cls: 'lp-shot-kindchip', text: `${getKindLabel(NO_TAG_KIND)} ▾` });
+  const list = parent.createDiv({ cls: 'lp-win-menu lp-shot-kindlist' });
+  // (the "guessing…" sign sits straight after the kind list, before the topic chips: made here so it takes that place)
+  const sign = hasSign ? parent.createSpan({ cls: 'lp-shot-guessing', text: 'guessing…' }) : null;
   const setListOpen = (shouldOpen: boolean) => list.toggleClass('is-open', shouldOpen);
   let isListOpen = false;
   chip.addEventListener('click', () => setListOpen((isListOpen = !isListOpen)));
@@ -120,15 +122,15 @@ function makeKindPicker(setup: {
     }
   };
   if (guess) void applyGuess();
-  return { getChosen: () => chosen, choose, row };
+  return { getChosen: () => chosen, choose, sign };
 }
 
 /** A small "guessing…" sign while the model's guesses (kind, topics) are still coming; it is hidden (no gap left) when
  *  the last one has come or failed. No guesses, no sign. Static: no motion. */
-function makeGuessSign(parent: any, guesses: (Promise<unknown> | undefined)[]): void {
+function makeGuessSign(parent: any, ownSign: any, guesses: (Promise<unknown> | undefined)[]): void {
   const coming = guesses.filter((guess) => !!guess) as Promise<unknown>[];
   if (!coming.length) return;
-  const sign = parent.createSpan({ cls: 'lp-shot-guessing', text: 'guessing…' });
+  const sign = ownSign || parent.createSpan({ cls: 'lp-shot-guessing', text: 'guessing…' });
   let waiting = coming.length;
   const settle = () => {
     waiting -= 1;
@@ -184,13 +186,19 @@ type TagGate = {
 /** The removable topic chips (the model's suggestions from the approved topic list). Tapping a chip removes it. With a
  *  topic list there is also a "+ topic" chip that opens the list of the topics not chosen yet. */
 function makeTopicChips(parent: any, changed: () => void, topics: string[]) {
-  const row = parent.createDiv({ cls: 'lp-shot-topics' });
+  let drawn: any[] = []; // the chips and list now on the chips line (no wrapper box: they are its own flex items)
   let chips: string[] = [];
   let isListOpen = false;
   const draw = () => {
-    row.empty();
+    for (const old of drawn) old.remove();
+    drawn = [];
     for (const topic of chips) {
-      const chip = row.createEl('button', { cls: 'lp-shot-topic', text: topic, attr: { title: 'Remove this topic' } });
+      const chip = parent.createEl('button', {
+        cls: 'lp-shot-topic',
+        text: topic,
+        attr: { title: 'Remove this topic' }
+      });
+      drawn.push(chip);
       chip.createSpan({ cls: 'lp-shot-topic-x', text: ' ×' });
       chip.addEventListener('click', () => {
         chips = chips.filter((other) => other !== topic);
@@ -203,8 +211,13 @@ function makeTopicChips(parent: any, changed: () => void, topics: string[]) {
   const drawAddTopic = () => {
     const rest = topics.filter((topic) => !chips.includes(topic));
     if (!rest.length) return;
-    const add = row.createEl('button', { cls: 'lp-shot-topic-add', text: '+ topic', attr: { title: 'Add a topic' } });
-    const list = row.createDiv({ cls: 'lp-win-menu lp-shot-topiclist' + (isListOpen ? ' is-open' : '') });
+    const add = parent.createEl('button', {
+      cls: 'lp-shot-topic-add',
+      text: '+ topic',
+      attr: { title: 'Add a topic' }
+    });
+    const list = parent.createDiv({ cls: 'lp-win-menu lp-shot-topiclist' + (isListOpen ? ' is-open' : '') });
+    drawn.push(add, list);
     add.addEventListener('click', () => {
       isListOpen = !isListOpen;
       list.toggleClass('is-open', isListOpen);
@@ -322,6 +335,20 @@ function listenForKeys(modal: any): void {
   modalEl.focus();
 }
 
+/** The kind picker on the chips line (none without kinds); its sign is made when a guess is still coming. */
+function makePickerFor(modal: any, chips: any): KindPicker | null {
+  const { kinds, guess, topicGuess } = modal.job;
+  if (!kinds || !kinds.length) return null;
+  return makeKindPicker({
+    parent: chips,
+    kinds,
+    guess,
+    isOpen: () => !modal.isAnswered,
+    changed: () => modal.gate && modal.gate.sync(),
+    hasSign: !!guess || !!topicGuess
+  });
+}
+
 /** @param {any} Modal Obsidian's Modal class */
 function makeShotReviewModalOf(Modal: any) {
   return class ShotReviewModal extends Modal {
@@ -351,18 +378,11 @@ function makeShotReviewModalOf(Modal: any) {
       this.close();
     }
     onOpen() {
-      const { kinds, guess } = this.job;
+      const { guess } = this.job;
       const { box, card, chips } = drawShotText(this, this.job);
       this.box = box;
       const sync = () => this.gate && this.gate.sync();
-      if (kinds && kinds.length)
-        this.picker = makeKindPicker({
-          parent: chips,
-          kinds,
-          guess,
-          isOpen: () => !this.isAnswered,
-          changed: sync
-        });
+      this.picker = makePickerFor(this, chips);
       const link = { getKind: () => this.getKind(), isOpen: () => !this.isAnswered, changed: sync };
       this.nameField = makeNameField(card, this.job, link);
       this.gate = makeTagGate({ card, chips }, () => this.getKind(), this.job);
@@ -371,7 +391,7 @@ function makeShotReviewModalOf(Modal: any) {
       joinNameField(this.nameField, this.gate);
       this.gate.sync();
       if (this.job.topicGuess) void applyTopicGuess(this.job, this.gate);
-      makeGuessSign(this.picker ? this.picker.row : card, [guess, this.job.topicGuess]);
+      makeGuessSign(card, this.picker ? this.picker.sign : null, [guess, this.job.topicGuess]);
       listenForKeys(this);
     }
     onClose() {

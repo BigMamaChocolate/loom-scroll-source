@@ -7,6 +7,7 @@
 //   handlers = { addTopic, removeTopic(name), choose(choice) };  row = the row of shuttle's youtube-review-rows
 // Tested in Node (test/windows/draw-like-row.test.js).
 const { getRowCanFile } = require('../../../shuttle/src/home/youtube-review-rows.ts');
+const { showPicture } = require('../home/home-picture-wait.ts');
 const { drawMoreMenu } = require('./draw-more-menu.ts');
 
 const MAX_TOPICS = 2;
@@ -20,6 +21,7 @@ interface LikeHandlers {
   addTopic: () => void;
   removeTopic: (name: string) => void;
   choose: (choice: string) => void;
+  owner?: object; // (lives as long as the window: a shown picture is not faded in again on a redraw)
 }
 
 function drawText(card: any, row: any): void {
@@ -64,7 +66,10 @@ function drawActs(card: any, row: any, handlers: LikeHandlers): void {
 
 function drawLikeRow(parent: any, row: any, handlers: LikeHandlers) {
   const card = parent.createDiv({ cls: 'lp-batch-row lp-yt-row' });
-  card.createEl('img', { cls: 'lp-yt-pic', attr: { src: row.pic, alt: '' } });
+  showPicture(card.createEl('img', { cls: 'lp-yt-pic', attr: { alt: '' } }), row.pic, {
+    owner: handlers.owner,
+    shouldListen: true
+  });
   drawText(card, row);
   const addChip = drawChips(card, row, handlers);
   drawActs(card, row, handlers);

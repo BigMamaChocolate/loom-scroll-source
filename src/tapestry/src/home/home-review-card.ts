@@ -10,6 +10,7 @@
 import type { HomeCardPartState } from './home-view-state';
 const { Notice } = require('obsidian');
 const { getAct, setAct } = require('./home-acts.ts');
+const { showPicture } = require('./home-picture-wait.ts');
 
 const BACK_LABEL = '‹ ';
 const SHOWN_LINES = 2;
@@ -193,7 +194,9 @@ class WorkHomeReviewCard {
   async drawReviewOutsideThumb(element, card) {
     const url = await this.plugin.review.getPictureUrl(card);
     if (!url || !element.isConnected) return;
-    element.prepend(element.createEl('img', { cls: 'wh-shot-thumb', attr: { src: url, alt: '' } }));
+    const img = element.createEl('img', { cls: 'wh-shot-thumb', attr: { alt: '' } });
+    showPicture(img, url, { owner: this });
+    element.prepend(img);
   }
 
   // A sub-list takes the "…" list's place: its first row goes back to the main list.

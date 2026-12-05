@@ -9,6 +9,7 @@ const { getWhPaletteVars } = require('../../../shuttle/src/look/look.ts');
 const { setVars } = require('./settings-helpers.ts');
 const { drawPictureSlot } = require('./picture-slot.ts');
 const { drawSampleCards } = require('./source-card-drawer.ts');
+const { markFadeHost } = require('../home/home-fade-host.ts');
 
 const DEFAULT_HERO_HEIGHT = 420;
 const HERO_ASPECT = 0.64;
@@ -35,6 +36,12 @@ function drawHeroCopy(frame: any, home: any, picture: HomePicture): void {
   copy.toggleClass('wh-l2-light', picture.isLight);
   setVars(copy, getWhPaletteVars(picture.palette));
   copy.querySelectorAll('.wh-rest, .wh-l2-artbtn, .wh-l2-artedit, .wh-hero-artbtn').forEach((node) => node.remove());
+  // (a still copy has no load to wait for: a picture held hidden or loading would stay invisible for good)
+  copy.querySelectorAll('img').forEach((img) => {
+    img.removeAttribute('data-pic-fade');
+    markFadeHost(img); // (the copy's frames wore wh-pic-fading with the mark; the clone carries both)
+    img.removeAttribute('data-pic-loading');
+  });
   if (picture.findText)
     copy.querySelectorAll('input[placeholder]').forEach((field) => field.setAttribute('placeholder', picture.findText));
   holder.appendChild(copy);

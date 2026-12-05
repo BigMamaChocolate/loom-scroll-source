@@ -6,6 +6,7 @@
 // Tested in Node: test/home/home-card-redraw.test.js.
 
 import type { HomeCardPartState } from './home-view-state';
+const { markFoldedRows } = require('./home-fold-marks.ts');
 interface HomeCardRedraw extends HomeCardPartState {}
 /** The marks the drawers put on a slot (css reads them in place of :has): a slot drawn again starts without them. */
 const SLOT_MARKS = [
@@ -16,7 +17,8 @@ const SLOT_MARKS = [
   'wh-l2-life',
   'wh-l2-has-pic',
   'wh-ph-shows-pic',
-  'wh-ph-has-textbox'
+  'wh-ph-has-textbox',
+  'wh-ph-part-has-fold'
 ];
 
 class HomeCardRedraw {
@@ -35,6 +37,7 @@ class HomeCardRedraw {
     item.fitKey = undefined;
     this.drawMediaOrSource(item.el, item.part);
     this.applyCardArt?.(item.el, item.part); // (its ⚙ and own picture: home-card-art.ts)
+    markFoldedRows(item.el); // (the old list is gone: the parts around the slot are read again)
     for (const img of Array.from<HTMLImageElement>(item.el.querySelectorAll('.wh-pic-img')))
       this.watchLookArt?.(item.el, img);
     return true;

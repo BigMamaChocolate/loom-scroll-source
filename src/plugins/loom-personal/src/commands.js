@@ -341,22 +341,15 @@ function makeShotAsker(plugin, deps) {
  * @param {any} plugin @param {any} deps
  */
 function registerShotCommands(plugin, deps) {
-  const { Notice, shots, Platform } = deps;
+  const { Notice, shots } = deps;
   if (!shots) return;
   const askUser = makeShotAsker(plugin, deps);
-  /** The iCloud Shortcuts folder outside the vault: desktop only (the phone keeps the in-vault path; an emulated phone
-   * is still the desktop app, so isMobile is checked too: Node's fs is never asked for there). */
-  const getOutside = () => {
-    if (!Platform || !Platform.isDesktopApp || Platform.isMobile || !shots.getShotsFolder) return undefined;
-    const folder = shots.getShotsFolder(process.env, plugin.app.vault.getName(), plugin.settings.shotsFolder);
-    return folder ? shots.makeOutsideInbox(require('fs'), folder) : undefined;
-  };
   // one guard for everything that files an intake: Bring in and the Sort page never run together
   const guard = deps.intakeGuard || makeRunningGuard();
   const bringIn = async () => {
     try {
       const run = await guard.run(() =>
-        shots.bringInShots(plugin.app.vault.adapter, getOutside(), {
+        shots.bringInShots(plugin.app.vault.adapter, undefined, {
           review: askUser,
           guesser: deps.askModel ? shots.makeKindGuesser(deps.askModel) : undefined,
           handOver: deps.engineHandOver,
@@ -375,7 +368,7 @@ function registerShotCommands(plugin, deps) {
   const lookForNew = async () => {
     if (guard.isRunning()) return 0;
     try {
-      const waiting = await shots.countPendingShots(plugin.app.vault.adapter, getOutside());
+      const waiting = await shots.countPendingShots(plugin.app.vault.adapter);
       Object.assign(plugin, { shotsWaiting: waiting }); // (the Loom panel's dot)
       await plugin.review.refresh(); // (the Home review card looks again, same job)
       return waiting;
@@ -389,13 +382,13 @@ function registerShotCommands(plugin, deps) {
     if (file) await plugin.app.fileManager.trashFile(file);
   };
   plugin.addCommand({ id: 'bring-in-screenshots', name: 'Bring in screenshots now', callback: () => bringIn() });
-  registerSortCommand(plugin, { ...deps, intakeGuard: guard }, getOutside);
-  registerReviewCard(plugin, deps, { getOutside, guard }); // (the Home review card, same inbox, same guard)
+  registerSortCommand(plugin, { ...deps, intakeGuard: guard });
+  registerReviewCard(plugin, deps, { guard }); // (the Home review card, same inbox, same guard)
   plugin.addCommand({
     id: 'undo-screenshot',
     name: 'Undo last screenshot',
     callback: async () => {
-      const result = await shots.undoLastFiling(plugin.app.vault.adapter, moveNoteToTrash, getOutside());
+      const result = await shots.undoLastFiling(plugin.app.vault.adapter, moveNoteToTrash);
       if (result.engineFile) await takeBackFromEngine(deps.engineHandOver, result.engineFile);
       new Notice(result.isDone ? 'Took the screenshot back.' : result.error || 'Nothing to undo.');
     }

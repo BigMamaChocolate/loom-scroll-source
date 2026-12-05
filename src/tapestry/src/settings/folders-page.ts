@@ -3,10 +3,8 @@
 // each row showing today's name until the user types another. A row saves the cleaned name; an empty row, or today's
 // name, takes it back to the default. Notes already in an old folder stay where they are. The Inbox folder row is the
 // filing setting (saved through saveFiling, as the Folders page of Behind the scenes does); the Scratch page row is
-// the page's note path. Two rows name a folder on this computer, outside the vault (desktop only, so a phone does
-// not show them): the Hub folder (empty = off) and the Phone screenshots folder (empty = the iCloud Shortcuts folder
-// named after this vault). Loom Personal shows every row; Loom-Pages the ones its page uses (the Inbox folder
-// too: a sent thought lands there). `tab` is the settings tab.
+// the page's note path. Every row names a folder inside the vault. Loom Personal shows every row;
+// Loom-Pages the ones its page uses (the Inbox folder too: a sent thought lands there). `tab` is the settings tab.
 // Tested in Node: tapestry/test/settings/folders-page.test.js.
 const { Setting, Notice, normalizePath } = require('obsidian');
 const { drawHint, drawBox, drawFieldRow } = require('./page-controls.ts');
@@ -14,26 +12,18 @@ const { FOLDER_DEFAULTS, getFoldersOf, getFolderPatch } = require('../../../shut
 const { getWhCleanScratchPagePath } = require('../../../shuttle/src/look/look-settings.ts');
 const { getCleanPark } = require('../../../shuttle/src/home/park-note.ts');
 const { getCheckedFolder, getCheckedPage, getClashingKey } = require('../../../shuttle/src/look/folder-entry.ts');
-const { getWhCleanHubFolder, getWhCleanShotsFolder } = require('../../../shuttle/src/look/folders-settings.ts');
 
 const HINT =
   'Loom saves to and looks in these folders. If you change a name, Loom uses the new folder from then on. ' +
   'Notes already in the old folder stay there, and Loom stops seeing them until you move them yourself.';
 const HEADING = 'Where Loom saves things';
 const PAGE_KEY = 'scratchPagePath';
-const HUB_KEY = 'hubFolder';
-const SHOTS_KEY = 'shotsFolder';
-const OUTSIDE_KEYS: string[] = [HUB_KEY, SHOTS_KEY];
-const HUB_PLACEHOLDER = 'Off';
-const SHOTS_PLACEHOLDER = 'The iCloud Shortcuts folder of this vault';
 const RAW_BOX_KEY = 'inboxRaw';
 const DEFAULT_PAGE = 'Scratch.md';
 
 // every label is a draft the user approves
 const LABELS: Record<string, string> = {
   scratchPagePath: 'Scratch page',
-  hubFolder: 'Hub folder (this computer)',
-  shotsFolder: 'Phone screenshots folder (desktop)',
   scratch: 'Scratch notes',
   scratchLetGo: 'Scratch, let go',
   inboxRaw: 'Inbox folder',
@@ -64,14 +54,12 @@ const LABELS: Record<string, string> = {
   tuckerDone: 'Task inbox, done'
 };
 
-const PERSONAL_FOLDER_KEYS: string[] = [PAGE_KEY, ...Object.keys(FOLDER_DEFAULTS), ...OUTSIDE_KEYS];
+const PERSONAL_FOLDER_KEYS: string[] = [PAGE_KEY, ...Object.keys(FOLDER_DEFAULTS)];
 const PAGES_FOLDER_KEYS: string[] = ['scratch', 'scratchLetGo', RAW_BOX_KEY, PAGE_KEY];
 
 /** @returns what the row for `key` shows now */
 function getRowValue(settings: any, key: string): string {
   if (key === PAGE_KEY) return getWhCleanScratchPagePath(settings[PAGE_KEY]);
-  if (key === HUB_KEY) return getWhCleanHubFolder(settings[HUB_KEY]) || '';
-  if (key === SHOTS_KEY) return getWhCleanShotsFolder(settings[SHOTS_KEY]);
   return getFoldersOf(settings)[key];
 }
 
@@ -119,21 +107,17 @@ function saveFolder(tab: any, key: string, text: string): Promise<unknown> {
 /** Saves what was typed in the row for `key` (the cleaner of its own setting decides what is kept). */
 function saveRow(tab: any, key: string, text: string): Promise<unknown> {
   if (key === PAGE_KEY) return savePage(tab, text);
-  if (key === HUB_KEY) return tab.save({ [HUB_KEY]: getWhCleanHubFolder(text) });
-  if (key === SHOTS_KEY) return tab.save({ [SHOTS_KEY]: getWhCleanShotsFolder(text) });
   return saveFolder(tab, key, text);
 }
 
 /** @returns what the empty row for `key` shows */
 function getPlaceholder(key: string): string {
   if (key === PAGE_KEY) return DEFAULT_PAGE;
-  if (key === HUB_KEY) return HUB_PLACEHOLDER;
-  if (key === SHOTS_KEY) return SHOTS_PLACEHOLDER;
   return (FOLDER_DEFAULTS as Record<string, string>)[key];
 }
 
 /**
- * @param keys the rows to draw, in order (the two outside folders are left out on a phone)
+ * @param keys the rows to draw, in order
  * @returns the Folder names page
  */
 function getFoldersPage(tab: any, keys: string[]) {
@@ -144,8 +128,7 @@ function getFoldersPage(tab: any, keys: string[]) {
       drawHint(body, HINT);
       new Setting(body).setName(HEADING).setHeading();
       const box = drawBox(body);
-      const shown = keys.filter((key) => !(tab.plugin.isPhone && OUTSIDE_KEYS.includes(key)));
-      for (const key of shown)
+      for (const key of keys)
         drawFieldRow(box, {
           label: LABELS[key],
           value: getRowValue(tab.plugin.settings, key),

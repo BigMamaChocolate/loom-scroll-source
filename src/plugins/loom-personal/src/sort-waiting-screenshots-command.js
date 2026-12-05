@@ -2,9 +2,9 @@
 // The "Sort old screenshots" command (fix 7.3): opens the batch page for the screenshots waiting in review. This file
 // only wires: the rows come from the sort-waiting-screenshots bolt (read the next, file by the answers), the
 // guesses from the local model (kind and topics, run ahead, never blocking), the window from Tapestry.
-// makeSortJob(plugin, deps, getOutside) -> the job the window takes:
+// makeSortJob(plugin, deps) -> the job the window takes:
 //   { kinds, topics, getNameHelpers, loadBatch, fileRows }
-// openSortPage(plugin, deps, getOutside) opens the window.
+// openSortPage(plugin, deps) opens the window.
 // deps = { Modal, shots, askModel?, engineHandOver?, SortWaitingScreenshotsModal? } as registerShotCommands has them.
 const {
   makeSortWaitingScreenshotsModalOf
@@ -54,7 +54,7 @@ function getNameHelpers(plugin, deps, row) {
   return helpers;
 }
 
-function makeSortJob(plugin, deps, getOutside) {
+function makeSortJob(plugin, deps) {
   const { shots } = deps;
   const guard = deps.intakeGuard || makeRunningGuard();
   const guessers = {
@@ -63,7 +63,7 @@ function makeSortJob(plugin, deps, getOutside) {
       ? makeTopicSuggester({ askModel: deps.askModel, getTopics: () => getTopics(plugin) })
       : undefined
   };
-  const getVault = () => ({ adapter: plugin.app.vault.adapter, outside: getOutside() });
+  const getVault = () => ({ adapter: plugin.app.vault.adapter, outside: undefined });
   return {
     kinds: shots.SHOT_KINDS,
     topics: getTopics(plugin),
@@ -87,17 +87,17 @@ function makeSortJob(plugin, deps, getOutside) {
   };
 }
 
-function openSortPage(plugin, deps, getOutside) {
+function openSortPage(plugin, deps) {
   const SortModal = deps.SortWaitingScreenshotsModal || makeSortWaitingScreenshotsModalOf(deps.Modal);
-  new SortModal(plugin.app, makeSortJob(plugin, deps, getOutside)).open();
+  new SortModal(plugin.app, makeSortJob(plugin, deps)).open();
 }
 
 /** Adds the palette command. */
-function registerSortCommand(plugin, deps, getOutside) {
+function registerSortCommand(plugin, deps) {
   plugin.addCommand({
     id: 'sort-old-screenshots',
     name: 'Sort old screenshots',
-    callback: () => openSortPage(plugin, deps, getOutside)
+    callback: () => openSortPage(plugin, deps)
   });
 }
 

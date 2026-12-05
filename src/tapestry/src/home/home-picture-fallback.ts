@@ -7,6 +7,8 @@
 // picture already shows the original or has none (the caller drops it as before).
 // Tested in Node: tapestry/test/home/home-picture-fallback.test.js.
 
+const { showPicture } = require('./home-picture-wait.ts');
+
 type FallbackImg = {
   getAttribute: (name: string) => string | null;
   setAttribute: (name: string, value: string) => void;
@@ -16,7 +18,7 @@ type FallbackImg = {
 function toShowOriginal(img: FallbackImg | null | undefined): boolean {
   const original = img && img.getAttribute ? img.getAttribute('data-pic-url') : null;
   if (!img || !original || img.getAttribute('src') === original) return false;
-  img.setAttribute('src', original);
+  showPicture(img, original, { shouldListen: true, isWatched: true });
   return true;
 }
 

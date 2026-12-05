@@ -7,7 +7,7 @@
 // Tested in Node: test/home/home-picture-source.test.js.
 
 import type { HomeTidePartState } from './home-view-state';
-const { holdPicture, hasPictureLoaded } = require('./home-picture-wait.ts');
+const { holdPicture, releasePicture, isPicturePainted, hasPictureShown } = require('./home-picture-wait.ts');
 const { startTimeout, stopTimeout } = require('../pieces/owned-timers.ts');
 
 type Thumbs = { urlOf: (path: string) => string | undefined; load: (path: string) => Promise<string | null> };
@@ -20,14 +20,14 @@ const isRemotePicture = (path: string): boolean => /^(?:https:\/\/|data:image\/)
 /** How long a card waits for its small copy before it shows the original (a hung decode must not leave a blank). */
 const THUMB_WAIT_MS = 3000;
 
-/** Every picture that is not painted yet holds the placeholder block and fades in on arrival (phone and desktop:
- * user, 2026-11-11), also one whose small copy is cached (it is lazy and decodes off the main thread, so it still
- * arrives later). One already complete when drawn, or whose url has loaded before (the feed was redrawn and it is in
- * memory), is left alone. */
-function holdUnlessPainted(img: SourceImg, url: string, wait: { waitMs?: number; owner?: Owner }) {
-  const shown = img as unknown as Record<string, unknown>;
-  if (hasPictureLoaded(url) || (shown.complete === true && Number(shown.naturalWidth) > 0)) return;
+/** Every picture holds the placeholder block and fades in once it has decoded (always, however fast it loads; phone and
+ * desktop). One already drawn when the source is set (complete: its url is remembered or cached) has no load event to
+ * wait for, so it is released at once and goes the same way: decode, then fade. */
+function holdUntilDecoded(img: SourceImg, wait: { waitMs?: number; owner?: Owner }, src: string) {
+  // (a redraw of the same view: a picture it already showed on screen stays shown, never held again)
+  if (hasPictureShown(wait.owner, src)) return;
   holdPicture(img, wait);
+  if (isPicturePainted(img)) Promise.resolve().then(() => releasePicture(img));
 }
 
 /** Set the source of `img` (see the file note). The original url is kept on the img (data-pic-url) for a fallback. */
@@ -47,15 +47,20 @@ function applyPictureSource(
   img.setAttribute('data-pic-url', url);
   if (!thumbs) {
     // (a picture from the internet holds a still block until it arrives: home-picture-wait.ts)
-    if (isRemotePicture(path)) holdPicture(img, { waitMs: loadMs, owner });
+    if (isRemotePicture(path) && !hasPictureShown(owner, url)) holdPicture(img, { waitMs: loadMs, owner });
     img.setAttribute('src', url);
-    if (!isRemotePicture(path)) holdUnlessPainted(img, url, { waitMs: loadMs, owner });
+    if (!isRemotePicture(path)) holdUntilDecoded(img, { waitMs: loadMs, owner }, url);
     return;
   }
   const cached = thumbs.urlOf(path);
   if (cached) {
     img.setAttribute('src', cached);
-    holdUnlessPainted(img, cached, { waitMs: loadMs, owner });
+    holdUntilDecoded(img, { waitMs: loadMs, owner }, cached);
+    return;
+  }
+  if (hasPictureShown(owner, url)) {
+    // (a redraw: the original (a gif, an svg, a picture with no small copy) is what this view already showed)
+    img.setAttribute('src', url);
     return;
   }
   holdPicture(img, { waitMs: loadMs, owner });

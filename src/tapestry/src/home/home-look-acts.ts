@@ -6,6 +6,8 @@
 import type { HomeLookPartState } from './home-view-state';
 const { fitLookSlot } = require('./home-look-refit.ts');
 const { markSlotPicture } = require('./home-seat-marks.ts');
+const { showPicture } = require('./home-picture-wait.ts');
+const { markFadeHost } = require('./home-fade-host.ts');
 
 /** A picture whose shorter side is under this is too small to fill a window (it would be a blur). */
 const MIN_ART_PX = 120;
@@ -25,10 +27,10 @@ class HomeLookActs {
     if (args.slot.classList.contains(OWN_ART)) {
       if (img.getAttribute(RETRIED)) return this.dropOwnArt(args.slot, img);
       img.setAttribute(RETRIED, 'true');
-      img.setAttribute('src', img.getAttribute('src') || '');
+      showPicture(img, img.getAttribute('src') || '', { shouldListen: true, isWatched: true });
       return;
     }
-    if (this.artReplace?.(img)) return;
+    if (this.replaceArt?.(img)) return;
     this.dropOwnArt(args.slot, img);
   }
 
@@ -36,6 +38,7 @@ class HomeLookActs {
   // slot is placed and fitted again (home-look-refit.ts fitLookSlot); a column and the phone place the page.
   dropOwnArt(slot: any, img: HTMLImageElement) {
     img.remove();
+    markFadeHost(img); // (its frame stops wearing the fade class with it)
     markSlotPicture(slot);
     slot.classList.add('wh-l2-noart');
     if (!fitLookSlot(this, slot)) this.placeLook();
@@ -45,6 +48,7 @@ class HomeLookActs {
   actRemovePicture(_args: unknown, _event: unknown, img: HTMLImageElement) {
     const seat = img.closest?.('.wh-l2-part');
     img.remove();
+    markFadeHost(img); // (its frame stops wearing the fade class with it)
     markSlotPicture(seat);
   }
 

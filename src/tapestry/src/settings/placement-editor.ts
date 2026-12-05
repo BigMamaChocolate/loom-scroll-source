@@ -3,6 +3,7 @@
 // stay in view (drag it, click, or use the arrow keys), and two live crops, one wide and one tall, that show what the
 // feed will draw.
 const { Modal } = require('obsidian');
+const { showPicture } = require('../home/home-picture-wait.ts');
 const { getPointInBox, getNudgedPoint } = require('../../../shuttle/src/look/picture-placement.ts');
 
 const MIDDLE = { x: 50, y: 50 };
@@ -43,7 +44,8 @@ class PlacementEditor extends Modal {
         'aria-label': 'Picture. Drag the marker, or use the arrow keys. Shift moves it further.'
       }
     });
-    stage.createEl('img', { cls: 'wh-place-full', attr: { src: options.url, alt: '', draggable: 'false' } });
+    const full = stage.createEl('img', { cls: 'wh-place-full', attr: { alt: '', draggable: 'false' } });
+    showPicture(full, options.url, { owner: this, shouldListen: true });
     this.marker = stage.createDiv({ cls: 'wh-place-marker', attr: { 'aria-hidden': 'true' } });
     const crops = body.createDiv({ cls: 'wh-place-crops' });
     this.crops = [
@@ -75,8 +77,9 @@ class PlacementEditor extends Modal {
     const frame = box.createDiv({ cls: 'wh-place-crop-frame' });
     const picture = frame.createEl('img', {
       cls: 'wh-place-crop-img',
-      attr: { src: this.options.url, alt: '' }
+      attr: { alt: '' }
     });
+    showPicture(picture, this.options.url, { owner: this, shouldListen: true });
     box.createDiv({ cls: 'wh-place-crop-label', text: label });
     return picture;
   }

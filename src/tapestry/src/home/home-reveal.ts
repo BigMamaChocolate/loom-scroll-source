@@ -3,6 +3,7 @@
 import type { HomeFreedPartState } from './home-view-state';
 const { getWhPaletteVars, getWhPaletteFor, getWhLum } = require('../../../shuttle/src/look/look.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
+const { showPicture } = require('./home-picture-wait.ts');
 const { markHeroPicture } = require('./home-hero-marks.ts');
 const { getWhObsidianDark } = require('../settings/settings-helpers.ts');
 
@@ -47,7 +48,8 @@ class WorkHomeReveal {
 
   // The user's own hero picture: it always covers the banner edge to edge (cropped, centred), never letterboxed.
   drawOwnImage(layer, url, path?) {
-    const picture = layer.createEl('img', { cls: 'wh-own-img', attr: { src: url, alt: '' } });
+    const picture = layer.createEl('img', { cls: 'wh-own-img', attr: { alt: '' } });
+    showPicture(picture, url, { owner: this, shouldListen: true });
     setPicturePosition(picture, path, this.plugin && this.plugin.settings);
   }
 

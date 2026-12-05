@@ -224,7 +224,7 @@ body
   .tp-home.tp-look.tp-ph-on
   .tp-ph-feed
   .tp-ph-part
-  :is(.tp-pic-frame, .tp-ph-inset, .tp-ph-media-tap, .tp-ph-media-hold):has(> img[data-pic-fade]) {
+  :is(.tp-pic-frame, .tp-ph-inset, .tp-ph-media-tap, .tp-ph-media-hold):not(img).tp-pic-fading {
   background: color-mix(in srgb, var(--tp-l2-teal) 45%, var(--tp-l2-ground));
 }
 @keyframes tp-ph-pic-in {
@@ -242,7 +242,7 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed img[data-pic-fade='pending'] {
   opacity: 0;
 }
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed img:is([data-pic-loading], [data-pic-fade]),
-body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media-tap):has(> img[data-pic-fade]) {
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media-tap):not(img).tp-pic-fading {
   background: color-mix(in srgb, var(--tp-l2-teal) 45%, var(--tp-l2-ground));
 }
 /* a row's background picture drifts on the row's timeline (top of this file): the fade is added to the drift, never in
@@ -253,6 +253,19 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media
       tp-l2-drift linear both,
       tp-ph-pic-in 300ms ease-out;
     animation-timeline: --tp-row, auto;
+  }
+}
+
+/* Every other picture of Home (the hero's own picture, a card's thumb) fades the same way: same marks, same keyframes,
+   300 ms, opacity only (home-picture-wait.ts showPicture). A picture waits invisible (pending) until it has decoded; with
+   reduced motion (the system setting, or the root's .tp-l2-still) it then simply appears, no movement. The feed's own
+   rules above and below are more specific and win inside the feed. */
+body .tp-home.tp-look img[data-pic-fade='pending'] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body .tp-home.tp-look:not(.tp-l2-still) img[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
   }
 }
 
@@ -271,8 +284,10 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media
   .tp-home.tp-look .tp-l2-feed *::after {
     transition: none !important;
   }
-  /* (a picture waiting to fade in is simply there) */
-  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed img[data-pic-fade] {
+  /* (a picture that has decoded is simply there, no fade; one still decoding stays hidden: never half-drawn) */
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+    .tp-l2-feed
+    img[data-pic-fade='true'] {
     opacity: 1;
   }
 }
@@ -333,6 +348,6 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media
 }
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
   .tp-l2-feed
-  img[data-pic-fade] {
+  img[data-pic-fade='true'] {
   opacity: 1;
 }

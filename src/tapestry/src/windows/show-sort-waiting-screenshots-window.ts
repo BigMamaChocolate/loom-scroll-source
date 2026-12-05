@@ -82,7 +82,8 @@ function drawRows(parent: any, setup: { page: any; job: any; fields: Map<string,
       kind: () => page.toggleMenu(row.hash, 'kind'),
       addTopic: () => page.toggleMenu(row.hash, 'topic'),
       removeTopic: (name: string) => page.changeRow(row.hash, (old: any) => model.removeRowTopic(old, name)),
-      choose: (choice: string) => page.changeRow(row.hash, (old: any) => model.setRowChoice(old, choice))
+      choose: (choice: string) => page.changeRow(row.hash, (old: any) => model.setRowChoice(old, choice)),
+      owner: page
     });
     if (page.menu && page.menu.hash === row.hash) drawMenu({ page, job, row, drawn });
   }
