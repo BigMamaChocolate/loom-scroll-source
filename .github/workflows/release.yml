@@ -1,0 +1,56 @@
+name: Release Obsidian plugin
+
+# Tags are bare x.y.z (no "v"): Obsidian matches the release tag to manifest.json.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # read the source
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # A mismatched tag would publish a release Obsidian cannot install from.
+      - name: Check tag matches manifest version
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          version="$(jq -r .version manifest.json)"
+          if [ "$tag" != "$version" ]; then
+            echo "Tag $tag does not match manifest.json version $version" >&2
+            exit 1
+          fi
+
+      # This repo holds the source and the public repo holds none, so the build runs here.
+      # main.js and styles.css are built from the lock file.
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+
+      # The release goes to the public repo, whose name is this repo's name without its "-source" suffix.
+      - name: Publish release to the public repo
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          case "$GITHUB_REPOSITORY" in
+            *-source) ;;
+            *)
+              echo "Repo name $GITHUB_REPOSITORY does not end in -source: cannot tell the public repo" >&2
+              exit 1
+              ;;
+          esac
+          if [ -z "$GH_TOKEN" ]; then
+            echo "The PUBLIC_REPO_TOKEN secret is missing: add it to this repo's secrets" >&2
+            exit 1
+          fi
+          PUBLIC_REPO="${GITHUB_REPOSITORY%-source}"
+          gh release create "$tag"             --repo "$PUBLIC_REPO"             --title "$tag"             main.js manifest.json styles.css
