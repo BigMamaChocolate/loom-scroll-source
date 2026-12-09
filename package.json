@@ -1,6 +1,6 @@
 {
   "name": "loom-personal",
-  "version": "0.3.154",
+  "version": "0.3.155",
   "private": true,
   "scripts": {
     "build": "node esbuild.config.mjs"
