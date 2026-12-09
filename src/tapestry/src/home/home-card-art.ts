@@ -8,6 +8,7 @@
 // (shuttle/src/look/card-art.ts); the hero saves its own picture (img, ownImage) and that picture's placement.
 // Tested in Node: tapestry/test/home/home-card-art.test.js.
 import type { HomeCardPartState, HomeCardArtDraft as Draft } from './home-view-state';
+const { getCardLabelBoxes } = require('./home-card-label-box.ts');
 const {
   getCardArtKey,
   getCardArtLegacyId,
@@ -191,7 +192,7 @@ class WorkHomeCardArt {
       const placed = rows.find((row) => row.key === item.row)?.parts.find((candidate) => candidate.id === part.id);
       if (!hasArt || !placed) continue;
       const shape = { w: el.offsetWidth, h: el.offsetHeight, r: placed.r, clip: placed.clip, bite: placed.bite };
-      const blocked = isFlow ? [] : this.getCardArtNeighbours(item);
+      const blocked = isFlow ? [] : [...this.getCardArtNeighbours(item), ...getCardLabelBoxes(el)];
       const spot = getArtButtonSpot(shape, blocked, { isRightOnly: this.isPhoneHero() }); // phone: ⋯ on the right
       button.style.left = spot.x + 'px';
       button.style.top = spot.y + 'px';
